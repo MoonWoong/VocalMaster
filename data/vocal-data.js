@@ -11,9 +11,7 @@ window.VOCAL_DATA = {
       "catLabel": "발라드",
       "diff": "mid",
       "diffLabel": "난이도 중상",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "마치 오늘처럼",
       "artist": "정승환",
       "release": "2026.05.25",
@@ -30,9 +28,7 @@ window.VOCAL_DATA = {
       "catLabel": "발라드",
       "diff": "high",
       "diffLabel": "난이도 상",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "끝사랑",
       "artist": "테이(Tei)",
       "release": "2026.02.11",
@@ -49,9 +45,7 @@ window.VOCAL_DATA = {
       "catLabel": "발라드",
       "diff": "mid",
       "diffLabel": "난이도 중상",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "미친놈",
       "artist": "임창정",
       "release": "2026.02.04",
@@ -68,9 +62,7 @@ window.VOCAL_DATA = {
       "catLabel": "발라드",
       "diff": "easy",
       "diffLabel": "난이도 중",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "눈을 감아도(2026)",
       "artist": "순순희(지환)",
       "release": "2026.02.25",
@@ -87,9 +79,7 @@ window.VOCAL_DATA = {
       "catLabel": "발라드",
       "diff": "easy",
       "diffLabel": "난이도 중",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "나의 하루처럼",
       "artist": "성시경",
       "release": "2026.06.02",
@@ -106,9 +96,7 @@ window.VOCAL_DATA = {
       "catLabel": "발라드",
       "diff": "high",
       "diffLabel": "난이도 상~최상",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "행복하지 말아요",
       "artist": "DK(디셈버)",
       "release": "2026.07.19",
@@ -125,9 +113,7 @@ window.VOCAL_DATA = {
       "catLabel": "발라드",
       "diff": "high",
       "diffLabel": "난이도 상",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "사랑하면",
       "artist": "KCM",
       "release": "2026.11.15",
@@ -163,9 +149,7 @@ window.VOCAL_DATA = {
       "catLabel": "밴드·록",
       "diff": "easy",
       "diffLabel": "난이도 중",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "Smile Boy",
       "artist": "로이킴",
       "release": "2026.05.20",
@@ -182,9 +166,7 @@ window.VOCAL_DATA = {
       "catLabel": "밴드·록",
       "diff": "mid",
       "diffLabel": "난이도 중상",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "환절기",
       "artist": "엔플라잉",
       "release": "2026.06.02",
@@ -201,9 +183,7 @@ window.VOCAL_DATA = {
       "catLabel": "밴드·록",
       "diff": "mid",
       "diffLabel": "난이도 중상",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "전체관람가",
       "artist": "루시(LUCY)",
       "release": "2026.04.29",
@@ -220,9 +200,7 @@ window.VOCAL_DATA = {
       "catLabel": "밴드·록",
       "diff": "mid",
       "diffLabel": "난이도 중상",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "아게하",
       "artist": "리도어(Redoor)",
       "release": "2026.09.16",
@@ -259,9 +237,7 @@ window.VOCAL_DATA = {
       "catLabel": "밴드·록",
       "diff": "easy",
       "diffLabel": "난이도 중",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "아님의 무게",
       "artist": "혁오(HYUKOH)",
       "release": "2026.11.25",
@@ -275,16 +251,14 @@ window.VOCAL_DATA = {
       "id": "m15",
       "group": "main",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "외사랑 (feat. 최유리)",
       "artist": "진영(GOT7)",
       "release": "2026.05.13",
-      "point": "워밍업~감성 · 담담한 R&amp;B 발라드",
+      "point": "워밍업~감성 · 담담한 R&B 발라드",
       "tj": "70345",
       "ky": "51397",
       "yt": "https://www.youtube.com/watch?v=K8LuRUBPJ3Q",
@@ -294,16 +268,14 @@ window.VOCAL_DATA = {
       "id": "m16",
       "group": "main",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중하",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "연희동에서",
       "artist": "자이언티",
       "release": "2026.10.15",
-      "point": "워밍업·분위기용 · 말하듯 담담한 R&amp;B",
+      "point": "워밍업·분위기용 · 말하듯 담담한 R&B",
       "tj": "71385",
       "ky": "",
       "kyNote": "미확인",
@@ -314,12 +286,10 @@ window.VOCAL_DATA = {
       "id": "m17",
       "group": "main",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "늦은 말 (Promise)",
       "artist": "도영(NCT)",
       "release": "2025.12.09",
@@ -333,12 +303,10 @@ window.VOCAL_DATA = {
       "id": "m18",
       "group": "main",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중하",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "밤무대",
       "artist": "이무진",
       "release": "2026.11.09",
@@ -352,12 +320,10 @@ window.VOCAL_DATA = {
       "id": "m19",
       "group": "main",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중",
-      "badges": [
-
-      ],
+      "badges": [],
       "title": "이 밤을 빌려 말해요",
       "artist": "PLAVE",
       "release": "2025.12.29",
@@ -374,9 +340,7 @@ window.VOCAL_DATA = {
       "catLabel": "역주행",
       "diff": "high",
       "diffLabel": "난이도 상",
-      "badges": [
-        "역주행"
-      ],
+      "badges": [],
       "title": "행복하지 말아요",
       "artist": "MC THE MAX",
       "release": "2004.12",
@@ -393,9 +357,7 @@ window.VOCAL_DATA = {
       "catLabel": "역주행",
       "diff": "mid",
       "diffLabel": "난이도 중상",
-      "badges": [
-        "역주행"
-      ],
+      "badges": [],
       "title": "Flashback",
       "artist": "엔플라잉",
       "release": "2021.06.07",
@@ -466,7 +428,7 @@ window.VOCAL_DATA = {
       "id": "l04",
       "group": "lesson",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "mid",
       "diffLabel": "난이도 중상",
       "badges": [
@@ -510,7 +472,6 @@ window.VOCAL_DATA = {
       "diff": "high",
       "diffLabel": "난이도 상",
       "badges": [
-        "역주행",
         "플레이리스트"
       ],
       "title": "Drowning",
@@ -564,7 +525,7 @@ window.VOCAL_DATA = {
       "id": "l10",
       "group": "lesson",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중",
       "badges": [
@@ -573,7 +534,7 @@ window.VOCAL_DATA = {
       "title": "착각 (mistaken)",
       "artist": "양다일",
       "release": "2017.12.29",
-      "point": "담담한 R&amp;B · 말하듯 편하게",
+      "point": "담담한 R&B · 말하듯 편하게",
       "tj": "97505",
       "ky": "91572",
       "yt": "https://www.youtube.com/watch?v=AMJHxEA-J8A",
@@ -916,7 +877,7 @@ window.VOCAL_DATA = {
       "title": "My Way",
       "artist": "이수 (M.C the MAX)",
       "release": "2017.11.11",
-      "point": "&#x27;돈꽃&#x27; OST · 폭발적 고음",
+      "point": "'돈꽃' OST · 폭발적 고음",
       "tj": "96806",
       "ky": "49720",
       "yt": "https://www.youtube.com/watch?v=W7-Ha_oQig8",
@@ -1041,7 +1002,7 @@ window.VOCAL_DATA = {
       "id": "l35",
       "group": "lesson",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중",
       "badges": [
@@ -1051,7 +1012,7 @@ window.VOCAL_DATA = {
       "title": "한숨",
       "artist": "이하이 (Lee Hi)",
       "release": "2016.03.09",
-      "point": "여성 보컬 · 담담한 R&amp;B 감성",
+      "point": "여성 보컬 · 담담한 R&B 감성",
       "tj": "46165",
       "ky": "78657",
       "yt": "https://www.youtube.com/watch?v=AT9e7H-X4Pg",
@@ -1146,7 +1107,7 @@ window.VOCAL_DATA = {
       "title": "너였다면",
       "artist": "정승환",
       "release": "2016.05.31",
-      "point": "&#x27;또 오해영&#x27; OST · 후반 고음",
+      "point": "'또 오해영' OST · 후반 고음",
       "tj": "46490",
       "ky": "78818",
       "yt": "https://www.youtube.com/watch?v=7L3F9EEvidE",
@@ -1184,7 +1145,7 @@ window.VOCAL_DATA = {
       "title": "보통의 하루",
       "artist": "정승환",
       "release": "2018.04.05",
-      "point": "&#x27;나의 아저씨&#x27; OST · 잔잔한 위로",
+      "point": "'나의 아저씨' OST · 잔잔한 위로",
       "tj": "97613",
       "ky": "91562",
       "yt": "https://www.youtube.com/watch?v=tmtTLI1EQac",
@@ -1194,7 +1155,7 @@ window.VOCAL_DATA = {
       "id": "l43",
       "group": "lesson",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중",
       "badges": [
@@ -1213,7 +1174,7 @@ window.VOCAL_DATA = {
       "id": "l44",
       "group": "lesson",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "mid",
       "diffLabel": "난이도 중상",
       "badges": [
@@ -1241,7 +1202,7 @@ window.VOCAL_DATA = {
       "title": "내 생에 아름다운",
       "artist": "케이윌 (K.will)",
       "release": "2018.10.23",
-      "point": "&#x27;뷰티 인사이드&#x27; OST · 감성 발라드",
+      "point": "'뷰티 인사이드' OST · 감성 발라드",
       "tj": "98684",
       "ky": "92396",
       "yt": "https://www.youtube.com/watch?v=Si2oimYYJb8",
@@ -1260,7 +1221,7 @@ window.VOCAL_DATA = {
       "title": "천상연",
       "artist": "이창섭",
       "release": "2024.02.21",
-      "point": "웹툰 &#x27;선녀외전&#x27; 컬래버 · 고음 감성 발라드",
+      "point": "웹툰 '선녀외전' 컬래버 · 고음 감성 발라드",
       "tj": "86059",
       "ky": "82628",
       "yt": "https://www.youtube.com/watch?v=wOxVJB6lHcw",
@@ -1545,7 +1506,7 @@ window.VOCAL_DATA = {
       "title": "Goodbye (Sayonara)",
       "artist": "김민석(멜로망스)",
       "release": "2026.06.05",
-      "point": "밝고 산뜻한 멜로망스 보컬 · 더블 타이틀 &#x27;은하수&#x27;도 같은 날",
+      "point": "밝고 산뜻한 멜로망스 보컬 · 더블 타이틀 '은하수'도 같은 날",
       "tj": "70273",
       "ky": "51452",
       "yt": "https://www.youtube.com/watch?v=5gjEjgKwsEc",
@@ -1564,7 +1525,7 @@ window.VOCAL_DATA = {
       "title": "그대 꼭 행복해요",
       "artist": "로이킴",
       "release": "2026.11.22",
-      "point": "&#x27;100일의 거짓말&#x27; OST · 담담한 편지형 발라드",
+      "point": "'100일의 거짓말' OST · 담담한 편지형 발라드",
       "tj": "71637",
       "ky": "52052",
       "yt": "https://www.youtube.com/watch?v=5_fmKDPMYgo",
@@ -1583,7 +1544,7 @@ window.VOCAL_DATA = {
       "title": "끝나지 않는 계절",
       "artist": "규현",
       "release": "2026.11.11",
-      "point": "EP &#x27;CONTINUE&#x27; 수록 · 담담→감정 파도",
+      "point": "EP 'CONTINUE' 수록 · 담담→감정 파도",
       "tj": "71592",
       "ky": "",
       "kyNote": "미확인",
@@ -1603,7 +1564,7 @@ window.VOCAL_DATA = {
       "title": "약속",
       "artist": "규현",
       "release": "2026.11.11",
-      "point": "EP &#x27;CONTINUE&#x27; 타이틀",
+      "point": "EP 'CONTINUE' 타이틀",
       "tj": "71546",
       "ky": "52050",
       "yt": "https://www.youtube.com/watch?v=xjR_fWbyQ44",
@@ -1712,7 +1673,7 @@ window.VOCAL_DATA = {
       "id": "x10",
       "group": "extra",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "easy",
       "diffLabel": "난이도 중",
       "badges": [
@@ -1721,7 +1682,7 @@ window.VOCAL_DATA = {
       "title": "Corduroy Coat",
       "artist": "윤현상",
       "release": "2025.12.09",
-      "point": "겨울 R&amp;B 발라드 · 잔잔하게",
+      "point": "겨울 R&B 발라드 · 잔잔하게",
       "tj": "51388",
       "ky": "",
       "kyNote": "미확인",
@@ -1760,7 +1721,7 @@ window.VOCAL_DATA = {
       "title": "쇠퇴론",
       "artist": "쏜애플",
       "release": "2026.06.23",
-      "point": "EP &#x27;나의 세기&#x27; 수록 · 청량한 인디록",
+      "point": "EP '나의 세기' 수록 · 청량한 인디록",
       "tj": "70831",
       "ky": "52034",
       "yt": "https://www.youtube.com/watch?v=33g-UTmUyYs",
@@ -1799,7 +1760,7 @@ window.VOCAL_DATA = {
       "title": "Voyager",
       "artist": "엑스디너리 히어로즈",
       "release": "2026.04.17",
-      "point": "EP &#x27;DEAD AND&#x27; 타이틀 · 청춘 선언",
+      "point": "EP 'DEAD AND' 타이틀 · 청춘 선언",
       "tj": "52147",
       "ky": "",
       "kyNote": "미확인",
@@ -1839,7 +1800,7 @@ window.VOCAL_DATA = {
       "title": "아는 결말 (Our Ending)",
       "artist": "엔플라잉",
       "release": "2026.10.08",
-      "point": "미니 9집 &#x27;Still&#x27; 수록 · 어쿠스틱 팝록",
+      "point": "미니 9집 'Still' 수록 · 어쿠스틱 팝록",
       "tj": "71184",
       "ky": "52110",
       "yt": "https://www.youtube.com/watch?v=iscG-RybgmI",
@@ -1858,7 +1819,7 @@ window.VOCAL_DATA = {
       "title": "어쩌면 가장 서툰 내가 좋았어",
       "artist": "엔플라잉",
       "release": "2026.10.08",
-      "point": "미니 9집 &#x27;Still&#x27; 수록",
+      "point": "미니 9집 'Still' 수록",
       "tj": "71445",
       "ky": "",
       "kyNote": "미확인",
@@ -1889,7 +1850,7 @@ window.VOCAL_DATA = {
       "id": "x19",
       "group": "extra",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "unknown",
       "diffLabel": "난이도 미정",
       "badges": [
@@ -1899,7 +1860,7 @@ window.VOCAL_DATA = {
       "title": "Aftertaste",
       "artist": "DEAN · Anderson .Paak",
       "release": "2026.05.08",
-      "point": "&#x27;K-POPS!&#x27; OST · 그루브 R&amp;B (영어 가사 비중 높음)",
+      "point": "'K-POPS!' OST · 그루브 R&B (영어 가사 비중 높음)",
       "tj": "74180",
       "ky": "51306",
       "yt": "https://www.youtube.com/watch?v=ZlgCYaQlG60",
@@ -1909,7 +1870,7 @@ window.VOCAL_DATA = {
       "id": "x20",
       "group": "extra",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "unknown",
       "diffLabel": "난이도 미정",
       "badges": [
@@ -1918,7 +1879,7 @@ window.VOCAL_DATA = {
       "title": "SAY MY NAME",
       "artist": "DIMO REX",
       "release": "2026.04.10",
-      "point": "R&amp;B/Soul · 2분 27초",
+      "point": "R&B/Soul · 2분 27초",
       "tj": "52130",
       "ky": "",
       "kyNote": "미확인",
@@ -1929,7 +1890,7 @@ window.VOCAL_DATA = {
       "id": "x21",
       "group": "extra",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "unknown",
       "diffLabel": "난이도 미정",
       "badges": [
@@ -1938,7 +1899,7 @@ window.VOCAL_DATA = {
       "title": "네 생각",
       "artist": "Kid Wine",
       "release": "2026.11.11",
-      "point": "R&amp;B/Soul · 2분 33초",
+      "point": "R&B/Soul · 2분 33초",
       "tj": "71594",
       "ky": "",
       "kyNote": "미확인",
@@ -1949,7 +1910,7 @@ window.VOCAL_DATA = {
       "id": "x22",
       "group": "extra",
       "cat": "rnb",
-      "catLabel": "R&amp;B·편한곡",
+      "catLabel": "R&B·편한곡",
       "diff": "unknown",
       "diffLabel": "난이도 미정",
       "badges": [
@@ -1958,7 +1919,7 @@ window.VOCAL_DATA = {
       "title": "미안하다는 말 대신",
       "artist": "Cosmic Boy",
       "release": "2026.11.13",
-      "point": "R&amp;B · 쏠·빅나티 피처링",
+      "point": "R&B · 쏠·빅나티 피처링",
       "tj": "71572",
       "ky": "",
       "kyNote": "미확인",
@@ -2293,7 +2254,7 @@ window.VOCAL_DATA = {
     }
   ],
   "tips": [
-    "고음곡(테이·DK·KCM·터치드)은 연달아 2곡 이상 넣지 말고, 그 사이에 밴드 곡이나 담담한 R&amp;B를 끼우세요.",
+    "고음곡(테이·DK·KCM·터치드)은 연달아 2곡 이상 넣지 말고, 그 사이에 밴드 곡이나 담담한 R&B를 끼우세요.",
     "고음곡은 목이 충분히 풀린 뒤 메인 감성 블록이나 하이라이트에 배치하세요.",
     "머무르 꿈꾸던 어른이 되었나요?는 AI 보컬로 만든 곡이에요 — 노래방에서 부르는 데는 문제없고, 원키가 버거우면 1~2키 낮춰 불러도 좋아요."
   ]

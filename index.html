@@ -455,10 +455,12 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 12px;
+      align-items: stretch;
     }
     .song-card {
       display: flex;
       flex-direction: column;
+      height: 100%;
       gap: 10px;
       padding: 15px;
       border-radius: var(--radius);
@@ -479,9 +481,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      min-height: 24px;
     }
-    .tag-group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .tag-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
     .cat-tag {
       font-size: var(--fs-xs);
       font-weight: 600;
@@ -490,12 +499,22 @@
       background: var(--surface);
       border: 1px solid var(--line);
       color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .badge {
       font-size: var(--fs-xs);
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-group .badge.extra {
+      min-width: 0;
+      flex-shrink: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .badge.easy { background: var(--easy-soft); color: var(--easy); }
     .badge.mid { background: var(--mid-soft); color: var(--mid); }
@@ -519,6 +538,15 @@
       flex-wrap: wrap;
     }
     .song-meta time { font-family: var(--font-mono); font-size: var(--fs-xs); }
+    .song-subtags {
+      margin: 3px 0 0;
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .song-point {
       margin: 0;
       padding: 7px 10px;
@@ -973,7 +1001,97 @@
   <script src="data/vocal-data.js"></script>
   <script>
     (() => {
-      const FALLBACK_DATA = window.VOCAL_DATA || { songs: [], courses: [], refs: [], tips: [] };
+      const HTML_ENTITY_MAP = {
+        "&amp;": "&",
+        "&#x27;": "'",
+        "&#39;": "'",
+        "&quot;": '"',
+        "&lt;": "<",
+        "&gt;": ">",
+        "&nbsp;": " "
+      };
+      const HTML_ENTITY_RE = /&(?:amp|#x27|#39|quot|lt|gt|nbsp);/gi;
+      const BADGE_PRIORITY = [
+        "역주행",
+        "추천곡",
+        "신규 추천",
+        "AI 보컬",
+        "여성 보컬 밴드",
+        "여성 보컬",
+        "영어 가사",
+        "J-POP",
+        "추가 후보",
+        "플레이리스트"
+      ];
+      const BADGE_RANK = new Map(BADGE_PRIORITY.map((label, i) => [label, i]));
+
+      function decodeHtmlEntities(str) {
+        return String(str ?? "").replace(HTML_ENTITY_RE, (m) => HTML_ENTITY_MAP[m.toLowerCase()] ?? m);
+      }
+      function decodeDeep(val) {
+        if (typeof val === "string") return decodeHtmlEntities(val);
+        if (Array.isArray(val)) return val.map(decodeDeep);
+        if (val && typeof val === "object") {
+          const out = {};
+          for (const [k, v] of Object.entries(val)) out[k] = decodeDeep(v);
+          return out;
+        }
+        return val;
+      }
+      function normalizeCatalogData(raw) {
+        const d = decodeDeep(raw || { songs: [], courses: [], refs: [], tips: [] });
+        const songs = Array.isArray(d.songs)
+          ? d.songs.map((s) => {
+              const catLabel = String(s.catLabel || "").trim();
+              const seen = new Set([catLabel]);
+              const badges = [];
+              for (const rawBadge of (Array.isArray(s.badges) ? s.badges : [])) {
+                const b = String(rawBadge || "").trim();
+                if (!b || seen.has(b)) continue;
+                seen.add(b);
+                badges.push(b);
+              }
+              return { ...s, catLabel, badges };
+            })
+          : [];
+        return {
+          songs,
+          courses: Array.isArray(d.courses) ? d.courses : [],
+          refs: Array.isArray(d.refs) ? d.refs : [],
+          tips: Array.isArray(d.tips) ? d.tips : []
+        };
+      }
+      function splitCardTags(s) {
+        const catLabel = decodeHtmlEntities(s.catLabel || "").trim();
+        const seen = new Set([catLabel]);
+        const candidates = [];
+        for (const rawBadge of (Array.isArray(s.badges) ? s.badges : [])) {
+          const b = decodeHtmlEntities(rawBadge || "").trim();
+          if (!b || seen.has(b)) continue;
+          seen.add(b);
+          candidates.push(b);
+        }
+        candidates.sort((a, b) => {
+          const ra = BADGE_RANK.has(a) ? BADGE_RANK.get(a) : BADGE_PRIORITY.length;
+          const rb = BADGE_RANK.has(b) ? BADGE_RANK.get(b) : BADGE_PRIORITY.length;
+          return ra - rb;
+        });
+        const primaryBadge = candidates.length ? candidates[0] : "";
+        const subtags = [];
+        if ((s.songCount || 1) > 1) {
+          const verTag = `${s.songCount}버전 합본`;
+          if (!seen.has(verTag)) {
+            seen.add(verTag);
+            subtags.push(verTag);
+          }
+        }
+        for (let i = 1; i < candidates.length; i++) {
+          subtags.push(candidates[i]);
+        }
+        return { catLabel, primaryBadge, subtags };
+      }
+
+      const FALLBACK_DATA = normalizeCatalogData(window.VOCAL_DATA || { songs: [], courses: [], refs: [], tips: [] });
       let DATA = FALLBACK_DATA;
       let SONGS = Array.isArray(DATA.songs) ? DATA.songs : [];
       const THEME_KEY = "msrecord:theme";
@@ -997,7 +1115,7 @@
         return String(str || "").toLowerCase().replace(/\s+/g, "");
       }
       function esc(str) {
-        return String(str ?? "")
+        return decodeHtmlEntities(str)
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
@@ -1221,8 +1339,9 @@
         const st = getEntry(s.id);
         const isMemoOpen = ui.openMemoId === s.id;
         const memoTrim = (st.memo || "").trim();
-        const extraBadges = (s.badges || []).map((b) => `<span class="badge extra">${esc(b)}</span>`).join("");
-        const versionBadge = s.songCount > 1 ? `<span class="badge extra">${s.songCount}버전 합본</span>` : "";
+        const { catLabel, primaryBadge, subtags } = splitCardTags(s);
+        const primaryBadgeHtml = primaryBadge ? `<span class="badge extra">${esc(primaryBadge)}</span>` : "";
+        const subtagsText = subtags.join(" · ");
 
         const tjHtml = s.tj
           ? `<button type="button" class="num-btn" data-copy="${esc(s.tj)}" data-label="TJ"><span class="num-label">TJ</span><span class="num-val">${esc(s.tj)}</span></button>`
@@ -1235,14 +1354,15 @@
           <article class="song-card" id="song-${esc(s.id)}" data-id="${esc(s.id)}">
             <div class="card-top">
               <div class="tag-group">
-                <span class="cat-tag">${esc(s.catLabel)}</span>
-                ${versionBadge}${extraBadges}
+                <span class="cat-tag">${esc(catLabel)}</span>
+                ${primaryBadgeHtml}
               </div>
               <span class="badge ${esc(s.diff)}">${esc(s.diffLabel || s.diff)}</span>
             </div>
             <div>
               <h3 class="song-title">${esc(s.title)}</h3>
               <p class="song-meta"><span>${esc(s.artist)}</span>${s.release ? `<span>·</span><time>${esc(s.release)}</time>` : ""}</p>
+              ${subtagsText ? `<p class="song-subtags" title="${esc(subtagsText)}">${esc(subtagsText)}</p>` : ""}
             </div>
             ${s.point ? `<p class="song-point">${esc(s.point)}</p>` : ""}
             <div class="num-row">${tjHtml}${kyHtml}</div>
@@ -1610,8 +1730,9 @@
         getFallbackCatalog: () => FALLBACK_DATA,
         applyCatalog: (catalog) => {
           if (!catalog || !Array.isArray(catalog.songs) || !catalog.songs.length) return;
-          DATA = catalog;
-          SONGS = catalog.songs;
+          const normalized = normalizeCatalogData(catalog);
+          DATA = normalized;
+          SONGS = normalized.songs;
           rebuildIndex();
           updateStats();
           render();

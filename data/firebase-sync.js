@@ -68,6 +68,54 @@ function calcSongCount(songs) {
   return songs.reduce((sum, s) => sum + (Number(s && s.songCount) || 1), 0);
 }
 
+const ENTITY_MAP = Object.freeze({
+  '&amp;': '&',
+  '&#x27;': "'",
+  '&#39;': "'",
+  '&quot;': '"',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&nbsp;': ' '
+});
+const ENTITY_RE = /&(?:amp|#x27|#39|quot|lt|gt|nbsp);/gi;
+
+function decodeEntities(val) {
+  if (typeof val === 'string') {
+    return val.replace(ENTITY_RE, (m) => ENTITY_MAP[m.toLowerCase()] ?? m);
+  }
+  if (Array.isArray(val)) return val.map(decodeEntities);
+  if (val && typeof val === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(val)) out[k] = decodeEntities(v);
+    return out;
+  }
+  return val;
+}
+
+function normalizeCatalog(raw) {
+  const decoded = decodeEntities(raw || {});
+  const songs = Array.isArray(decoded.songs)
+    ? decoded.songs.map((s) => {
+        const cat = String((s && s.catLabel) || '').trim();
+        const seen = new Set([cat]);
+        const badges = [];
+        for (const item of (Array.isArray(s && s.badges) ? s.badges : [])) {
+          const b = String(item || '').trim();
+          if (!b || seen.has(b)) continue;
+          seen.add(b);
+          badges.push(b);
+        }
+        return { ...s, catLabel: cat, badges };
+      })
+    : [];
+  return {
+    songs,
+    courses: Array.isArray(decoded.courses) ? decoded.courses : [],
+    refs: Array.isArray(decoded.refs) ? decoded.refs : [],
+    tips: Array.isArray(decoded.tips) ? decoded.tips : []
+  };
+}
+
 function sanitizeEntries(rawEntries) {
   const clean = {};
   if (!rawEntries || typeof rawEntries !== 'object' || Array.isArray(rawEntries)) {
@@ -239,12 +287,12 @@ async function init() {
         const remote = snap.data();
         const remoteSongs = Array.isArray(remote && remote.songs) ? remote.songs : [];
         if (remoteSongs.length > 0) {
-          const catalog = {
+          const catalog = normalizeCatalog({
             songs: remoteSongs,
             courses: Array.isArray(remote.courses) ? remote.courses : (fallback.courses || []),
             refs: Array.isArray(remote.refs) ? remote.refs : (fallback.refs || []),
             tips: Array.isArray(remote.tips) ? remote.tips : (fallback.tips || [])
-          };
+          });
           appHooks.applyCatalog(catalog, 'firestore');
           console.info(
             `[VocalMaster] Catalog loaded from Firestore: ` +
@@ -257,13 +305,14 @@ async function init() {
 
       // Empty or missing doc: auto-seed from data/vocal-data.js
       if (fallbackSongs.length > 0) {
+        const cleanFallback = normalizeCatalog(fallback);
         const payload = {
-          songs: fallbackSongs,
-          courses: Array.isArray(fallback.courses) ? fallback.courses : [],
-          refs: Array.isArray(fallback.refs) ? fallback.refs : [],
-          tips: Array.isArray(fallback.tips) ? fallback.tips : [],
-          cardCount: fallbackSongs.length,
-          songCount: calcSongCount(fallbackSongs),
+          songs: cleanFallback.songs,
+          courses: cleanFallback.courses,
+          refs: cleanFallback.refs,
+          tips: cleanFallback.tips,
+          cardCount: cleanFallback.songs.length,
+          songCount: calcSongCount(cleanFallback.songs),
           source: 'data/vocal-data.js',
           updatedAt: serverTimestamp()
         };
