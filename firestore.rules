@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Personal no-login VocalMaster app collections (scoped strictly to this app's database)
+    match /vocalmaster_catalog/{catalogId} {
+      allow read, write: if true;
+    }
+
+    match /vocalmaster_state/{stateId} {
+      allow read, write: if true;
+    }
+
+    // Connectivity validation endpoint for startup testConnection()
+    match /test/{docId} {
+      allow read: if true;
+    }
+  }
+}

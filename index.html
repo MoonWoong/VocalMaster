@@ -958,7 +958,7 @@
       <div id="contentArea"></div>
 
       <div class="backup-bar">
-        <span>찜·불렀음·키 조절·메모는 이 브라우저에 자동 저장됩니다.</span>
+        <span>찜·불렀음·키 조절·메모는 Firestore DB에 자동 저장·동기화됩니다.</span>
         <div class="backup-btns">
           <button id="exportJsonBtn" class="pill-btn" type="button">백업 내보내기</button>
           <button id="importJsonBtn" class="pill-btn" type="button">백업 불러오기</button>
@@ -973,8 +973,9 @@
   <script src="data/vocal-data.js"></script>
   <script>
     (() => {
-      const DATA = window.VOCAL_DATA || { songs: [], courses: [], refs: [], tips: [] };
-      const SONGS = Array.isArray(DATA.songs) ? DATA.songs : [];
+      const FALLBACK_DATA = window.VOCAL_DATA || { songs: [], courses: [], refs: [], tips: [] };
+      let DATA = FALLBACK_DATA;
+      let SONGS = Array.isArray(DATA.songs) ? DATA.songs : [];
       const THEME_KEY = "msrecord:theme";
       const STATE_KEY = "kp:state:v2";
       const VIEW_KEY = "kp:view-mode";
@@ -1006,46 +1007,83 @@
 
       // Precompute searchable index including chosung & one-line point/badges
       const INDEX = new Map();
-      SONGS.forEach((s) => {
-        const full = [s.title, s.artist, s.catLabel, s.diffLabel, s.point, (s.badges || []).join(" "), s.tj, s.ky].join(" ");
-        INDEX.set(s.id, {
-          text: norm(full),
-          cho: toChosung(s.title) + " " + toChosung(s.artist) + " " + toChosung(s.point)
+      function rebuildIndex() {
+        INDEX.clear();
+        SONGS.forEach((s) => {
+          const full = [s.title, s.artist, s.catLabel, s.diffLabel, s.point, (s.badges || []).join(" "), s.tj, s.ky].join(" ");
+          INDEX.set(s.id, {
+            text: norm(full),
+            cho: toChosung(s.title) + " " + toChosung(s.artist) + " " + toChosung(s.point)
+          });
         });
-      });
+      }
+      rebuildIndex();
 
       function loadPersonalState() {
+        let state = {};
         try {
           const raw = localStorage.getItem(STATE_KEY);
-          if (raw) return JSON.parse(raw);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              state = parsed;
+            }
+          }
         } catch {}
-        // Migrate legacy v1 fav/sung flags once
-        const migrated = {};
+        // Migrate legacy v1 fav/sung flags once for any song not already in kp:state:v2
+        let migratedLegacy = false;
         SONGS.forEach((s) => {
+          if (state[s.id]) return;
           try {
             const fav = localStorage.getItem("kp:fav:" + s.id) === "1";
             const sung = localStorage.getItem("kp:sung:" + s.id) === "1";
-            if (fav || sung) migrated[s.id] = { fav, sung, key: 0, memo: "" };
+            if (fav || sung) {
+              state[s.id] = { fav, sung, key: 0, memo: "" };
+              migratedLegacy = true;
+            }
           } catch {}
         });
-        return migrated;
+        if (migratedLegacy) {
+          try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch {}
+        }
+        return state;
       }
 
       let personal = loadPersonalState();
-      function savePersonal() {
+      function getCurrentTheme() {
+        return document.documentElement.getAttribute("data-theme") === "night" ? "night" : "paper";
+      }
+      function getSnapshotState() {
+        return {
+          entries: personal,
+          viewMode: ui.view === "list" ? "list" : "card",
+          theme: getCurrentTheme()
+        };
+      }
+      function syncStateToCloud(reason = "update", debounced = false) {
+        if (!window.VOCAL_SYNC) return;
+        const snap = getSnapshotState();
+        if (debounced && typeof window.VOCAL_SYNC.saveStateDebounced === "function") {
+          window.VOCAL_SYNC.saveStateDebounced(snap, 200);
+        } else if (typeof window.VOCAL_SYNC.saveState === "function") {
+          window.VOCAL_SYNC.saveState(snap, reason);
+        }
+      }
+      function savePersonal(reason = "update", debounced = false) {
         try { localStorage.setItem(STATE_KEY, JSON.stringify(personal)); } catch {}
+        syncStateToCloud(reason, debounced);
       }
       function getEntry(id) {
         return personal[id] || { fav: false, sung: false, key: 0, memo: "" };
       }
-      function patchEntry(id, patch) {
+      function patchEntry(id, patch, syncReason = "update", debounced = false) {
         const next = { ...getEntry(id), ...patch };
         if (!next.fav && !next.sung && !next.key && !(next.memo || "").trim()) {
           delete personal[id];
         } else {
           personal[id] = next;
         }
-        savePersonal();
+        savePersonal(syncReason, debounced);
         updateStats();
       }
 
@@ -1353,16 +1391,28 @@
         document.getElementById("randomBanner").hidden = false;
       }
 
+      function applyTheme(theme) {
+        const next = theme === "night" ? "night" : "paper";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(THEME_KEY, next);
+        document.getElementById("themeLabel").textContent = next === "night" ? "Night" : "Paper";
+      }
+
+      function applyViewMode(mode) {
+        const next = mode === "list" ? "list" : "card";
+        ui.view = next;
+        localStorage.setItem(VIEW_KEY, next);
+        document.getElementById("viewCardBtn").setAttribute("aria-pressed", String(next === "card"));
+        document.getElementById("viewListBtn").setAttribute("aria-pressed", String(next === "list"));
+      }
+
       function initTheme() {
         const saved = localStorage.getItem(THEME_KEY) || "paper";
-        document.documentElement.setAttribute("data-theme", saved);
-        document.getElementById("themeLabel").textContent = saved === "night" ? "Night" : "Paper";
+        applyTheme(saved);
         document.getElementById("themeToggle").addEventListener("click", () => {
-          const cur = document.documentElement.getAttribute("data-theme") === "night" ? "night" : "paper";
-          const next = cur === "night" ? "paper" : "night";
-          document.documentElement.setAttribute("data-theme", next);
-          localStorage.setItem(THEME_KEY, next);
-          document.getElementById("themeLabel").textContent = next === "night" ? "Night" : "Paper";
+          const next = getCurrentTheme() === "night" ? "paper" : "night";
+          applyTheme(next);
+          syncStateToCloud("theme-toggle", false);
         });
       }
 
@@ -1383,14 +1433,14 @@
         const favBtn = e.target.closest("[data-fav]");
         if (favBtn) {
           const id = favBtn.dataset.fav;
-          patchEntry(id, { fav: !getEntry(id).fav });
+          patchEntry(id, { fav: !getEntry(id).fav }, "fav-toggle", false);
           render();
           return;
         }
         const sungBtn = e.target.closest("[data-sung]");
         if (sungBtn) {
           const id = sungBtn.dataset.sung;
-          patchEntry(id, { sung: !getEntry(id).sung });
+          patchEntry(id, { sung: !getEntry(id).sung }, "sung-toggle", false);
           render();
           return;
         }
@@ -1399,7 +1449,7 @@
           const id = keyBtn.dataset.id;
           const delta = Number(keyBtn.dataset.keyDelta);
           const nextKey = Math.max(-6, Math.min(6, (getEntry(id).key || 0) + delta));
-          patchEntry(id, { key: nextKey });
+          patchEntry(id, { key: nextKey }, "key-shift", true);
           render();
           showToast(`키 조절: ${keyLabel(nextKey)}`);
           return;
@@ -1415,7 +1465,7 @@
         if (memoSave) {
           const id = memoSave.dataset.memoSave;
           const inp = document.querySelector(`[data-memo-input="${id}"]`);
-          patchEntry(id, { memo: inp ? inp.value.trim() : "" });
+          patchEntry(id, { memo: inp ? inp.value.trim() : "" }, "memo-save", false);
           ui.openMemoId = null;
           render();
           showToast("메모를 저장했어요");
@@ -1468,17 +1518,13 @@
         render();
       });
       document.getElementById("viewCardBtn").addEventListener("click", () => {
-        ui.view = "card";
-        localStorage.setItem(VIEW_KEY, "card");
-        document.getElementById("viewCardBtn").setAttribute("aria-pressed", "true");
-        document.getElementById("viewListBtn").setAttribute("aria-pressed", "false");
+        applyViewMode("card");
+        syncStateToCloud("view-mode", false);
         render();
       });
       document.getElementById("viewListBtn").addEventListener("click", () => {
-        ui.view = "list";
-        localStorage.setItem(VIEW_KEY, "list");
-        document.getElementById("viewCardBtn").setAttribute("aria-pressed", "false");
-        document.getElementById("viewListBtn").setAttribute("aria-pressed", "true");
+        applyViewMode("list");
+        syncStateToCloud("view-mode", false);
         render();
       });
 
@@ -1527,7 +1573,7 @@
             const next = parsed.state || parsed;
             if (next && typeof next === "object") {
               personal = next;
-              savePersonal();
+              savePersonal("json-import", false);
               updateStats();
               render();
               showToast("백업을 불러왔어요!");
@@ -1553,13 +1599,52 @@
       });
 
       // Sync initial view toggle UI
-      document.getElementById("viewCardBtn").setAttribute("aria-pressed", String(ui.view === "card"));
-      document.getElementById("viewListBtn").setAttribute("aria-pressed", String(ui.view === "list"));
+      applyViewMode(ui.view);
 
       initTheme();
       updateStats();
       render();
+
+      // Bridge hooks for Firestore real-time sync module (data/firebase-sync.js)
+      window.VOCAL_APP = {
+        getFallbackCatalog: () => FALLBACK_DATA,
+        applyCatalog: (catalog) => {
+          if (!catalog || !Array.isArray(catalog.songs) || !catalog.songs.length) return;
+          DATA = catalog;
+          SONGS = catalog.songs;
+          rebuildIndex();
+          updateStats();
+          render();
+        },
+        getSnapshotState,
+        applyRemoteState: (remoteState) => {
+          if (!remoteState || typeof remoteState !== "object") return;
+          const activeMemoEl = ui.openMemoId
+            ? document.querySelector(`[data-memo-input="${ui.openMemoId}"]`)
+            : null;
+          const draftMemo = activeMemoEl ? activeMemoEl.value : null;
+
+          personal = (remoteState.entries && typeof remoteState.entries === "object")
+            ? remoteState.entries
+            : {};
+          try { localStorage.setItem(STATE_KEY, JSON.stringify(personal)); } catch {}
+          if (remoteState.viewMode === "list" || remoteState.viewMode === "card") {
+            applyViewMode(remoteState.viewMode);
+          }
+          if (remoteState.theme === "night" || remoteState.theme === "paper") {
+            applyTheme(remoteState.theme);
+          }
+          updateStats();
+          render();
+
+          if (draftMemo !== null && ui.openMemoId) {
+            const restoredEl = document.querySelector(`[data-memo-input="${ui.openMemoId}"]`);
+            if (restoredEl) restoredEl.value = draftMemo;
+          }
+        }
+      };
     })();
   </script>
+  <script type="module" src="data/firebase-sync.js"></script>
 </body>
 </html>

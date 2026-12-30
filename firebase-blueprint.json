@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "VocalCatalog": {
+      "title": "VocalCatalog",
+      "description": "VocalMaster recommended song catalog (songs, courses, refs, tips) migrated from data/vocal-data.js.",
+      "type": "object",
+      "properties": {
+        "songs": {
+          "type": "array",
+          "description": "Array of song card objects (112 cards representing 113 songs)."
+        },
+        "courses": {
+          "type": "array",
+          "description": "Curated karaoke course lists."
+        },
+        "refs": {
+          "type": "array",
+          "description": "Reference songs shown in the extra tab."
+        },
+        "tips": {
+          "type": "array",
+          "description": "Song selection and vocal care tips."
+        },
+        "cardCount": {
+          "type": "integer",
+          "description": "Number of song cards in songs array."
+        },
+        "songCount": {
+          "type": "integer",
+          "description": "Total actual song count summing each song's songCount."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Seed source identifier."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last catalog update."
+        }
+      },
+      "required": ["songs", "courses", "refs", "tips", "cardCount", "songCount", "updatedAt"]
+    },
+    "VocalPersonalState": {
+      "title": "VocalPersonalState",
+      "description": "Personal user state synced across devices (favorites, sung flags, key shifts -6..+6, memos, view mode, theme).",
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "object",
+          "description": "Map of songId to { fav, sung, key, memo } mirroring kp:state:v2."
+        },
+        "viewMode": {
+          "type": "string",
+          "enum": ["card", "list"],
+          "description": "Display mode mirroring kp:view-mode."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["paper", "night"],
+          "description": "Theme mode mirroring msrecord:theme."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last state update."
+        }
+      },
+      "required": ["entries", "viewMode", "theme", "updatedAt"]
+    },
+    "ConnectionTest": {
+      "title": "ConnectionTest",
+      "description": "Lightweight document used by startup getDocFromServer connectivity check.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Optional connectivity marker."
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/vocalmaster_catalog/{catalogId}": {
+      "schema": { "$ref": "#/entities/VocalCatalog" },
+      "description": "Stores the VocalMaster song catalog document (default doc id: main)."
+    },
+    "/vocalmaster_state/{stateId}": {
+      "schema": { "$ref": "#/entities/VocalPersonalState" },
+      "description": "Stores personal song state and preferences for real-time onSnapshot sync (default doc id: default)."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionTest" },
+      "description": "Connectivity check document path for testConnection()."
+    }
+  }
+}
