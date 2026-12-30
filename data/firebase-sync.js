@@ -257,6 +257,35 @@ async function init() {
     }, delayMs);
   }
 
+  let catalogSaveQueue = Promise.resolve();
+
+  function enqueueCatalogWrite(nextCatalog, reason = 'catalog-update') {
+    const clean = normalizeCatalog(nextCatalog);
+    const payload = {
+      songs: clean.songs,
+      courses: clean.courses,
+      refs: clean.refs,
+      tips: clean.tips,
+      cardCount: clean.songs.length,
+      songCount: calcSongCount(clean.songs),
+      source: 'data/vocal-data.js',
+      updatedAt: serverTimestamp()
+    };
+
+    catalogSaveQueue = catalogSaveQueue.then(async () => {
+      try {
+        await setDoc(catalogRef, payload);
+        console.info(
+          `[VocalMaster] Catalog saved to Firestore (${reason}): ` +
+          `${payload.songCount}곡 (${payload.cardCount}장 카드)`
+        );
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, CATALOG_PATH, false);
+      }
+    });
+    return catalogSaveQueue;
+  }
+
   // Expose sync API for index.html interactions
   window.VOCAL_SYNC = {
     isReady: () => ready,
@@ -266,6 +295,7 @@ async function init() {
       catalogPath: CATALOG_PATH,
       statePath: STATE_PATH
     }),
+    saveCatalog: (nextCatalog, reason = 'catalog-update') => enqueueCatalogWrite(nextCatalog, reason),
     saveState: (nextState, reason = 'update') => {
       clearTimeout(debounceTimer);
       debounceTimer = null;

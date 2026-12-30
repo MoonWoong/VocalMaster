@@ -716,6 +716,29 @@
       text-decoration: none;
     }
     .yt-link:hover { background: var(--accent-hover); }
+    .del-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      opacity: 0.72;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .del-btn.push-right { margin-left: auto; }
+    .del-btn:hover {
+      opacity: 1;
+      color: var(--high);
+      border-color: color-mix(in srgb, var(--high) 45%, var(--line));
+      background: var(--high-soft);
+    }
 
     /* Compact List View */
     .song-grid.is-compact {
@@ -779,6 +802,17 @@
     }
     .row-ico-btn.fav[aria-pressed="true"] { background: var(--fav-soft); border-color: var(--fav); color: var(--fav); }
     .row-ico-btn.sung[aria-pressed="true"] { background: var(--sung-soft); border-color: var(--sung); color: var(--sung); }
+    .row-ico-btn.del {
+      color: var(--ink-muted);
+      opacity: 0.72;
+      transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .row-ico-btn.del:hover {
+      opacity: 1;
+      color: var(--high);
+      border-color: color-mix(in srgb, var(--high) 45%, var(--line));
+      background: var(--high-soft);
+    }
 
     @media (max-width: 680px) {
       .song-row {
@@ -876,12 +910,15 @@
     }
     .backup-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* Toast */
+    /* Toast & Confirm Dialog */
     .toast {
       position: fixed;
       left: 50%;
       bottom: calc(20px + env(safe-area-inset-bottom));
       transform: translate(-50%, 16px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       padding: 10px 16px;
       border-radius: 999px;
       background: var(--ink);
@@ -893,8 +930,75 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
       z-index: 100;
       box-shadow: var(--shadow);
+      max-width: calc(100vw - 32px);
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.has-action.show { pointer-events: auto; padding-right: 10px; }
+    .toast-msg {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-undo-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: color-mix(in srgb, var(--bg) 18%, transparent);
+      color: var(--bg);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .toast-undo-btn:hover { background: color-mix(in srgb, var(--bg) 30%, transparent); }
+
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(24, 18, 13, 0.42);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .confirm-dialog {
+      width: min(380px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .confirm-title {
+      margin: 0 0 6px;
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .confirm-desc {
+      margin: 0 0 18px;
+      font-size: var(--fs-sm);
+      color: var(--ink-muted);
+    }
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .pill-btn.danger {
+      background: var(--high);
+      border-color: var(--high);
+      color: #fff;
+      font-weight: 600;
+    }
+    .pill-btn.danger:hover {
+      background: color-mix(in srgb, var(--high) 88%, #000);
+      border-color: color-mix(in srgb, var(--high) 88%, #000);
+    }
   </style>
   <script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
 </head>
@@ -994,6 +1098,17 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <div id="confirmBackdrop" class="confirm-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-dialog">
+      <h3 id="confirmTitle" class="confirm-title"></h3>
+      <p class="confirm-desc">찜·불렀음·키 조절·메모도 함께 제거되며, 삭제 직후 실행취소할 수 있어요.</p>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" class="pill-btn" type="button">취소</button>
+        <button id="confirmDeleteBtn" class="pill-btn danger" type="button">삭제</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1276,12 +1391,118 @@
         return (k > 0 ? "+" : "") + k + "키";
       }
 
-      function showToast(msg) {
+      const TRASH_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+
+      let pendingDeleteId = null;
+      let lastDeleted = null;
+
+      function showToast(msg, options) {
         const t = document.getElementById("toast");
-        t.textContent = msg;
-        t.classList.add("show");
+        const opts = options || {};
+        const duration = Number(opts.duration) || 1900;
         clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => t.classList.remove("show"), 1900);
+        if (opts.undoLabel && typeof opts.onUndo === "function") {
+          t.classList.add("has-action");
+          t.innerHTML = `<span class="toast-msg">${esc(msg)}</span><button type="button" class="toast-undo-btn" id="toastUndoBtn">${esc(opts.undoLabel)}</button>`;
+          const undoBtn = document.getElementById("toastUndoBtn");
+          if (undoBtn) {
+            undoBtn.addEventListener("click", () => {
+              clearTimeout(showToast._timer);
+              t.classList.remove("has-action");
+              opts.onUndo();
+            }, { once: true });
+          }
+        } else {
+          t.classList.remove("has-action");
+          t.textContent = msg;
+        }
+        t.classList.add("show");
+        showToast._timer = setTimeout(() => {
+          t.classList.remove("show", "has-action");
+        }, duration);
+      }
+
+      function syncCatalogToCloud(reason = "catalog-update") {
+        if (window.VOCAL_SYNC && typeof window.VOCAL_SYNC.saveCatalog === "function") {
+          window.VOCAL_SYNC.saveCatalog({
+            songs: SONGS,
+            courses: Array.isArray(DATA.courses) ? DATA.courses : [],
+            refs: Array.isArray(DATA.refs) ? DATA.refs : [],
+            tips: Array.isArray(DATA.tips) ? DATA.tips : []
+          }, reason);
+        }
+      }
+
+      function openDeleteConfirm(id) {
+        const song = SONGS.find((s) => s.id === id);
+        if (!song) return;
+        pendingDeleteId = id;
+        document.getElementById("confirmTitle").textContent = `${decodeHtmlEntities(song.title)} 곡을 삭제할까요?`;
+        document.getElementById("confirmBackdrop").hidden = false;
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+        if (cancelBtn) cancelBtn.focus();
+      }
+
+      function closeDeleteConfirm() {
+        pendingDeleteId = null;
+        document.getElementById("confirmBackdrop").hidden = true;
+      }
+
+      function deleteSongById(id) {
+        const index = SONGS.findIndex((s) => s.id === id);
+        if (index === -1) return;
+        const removedSong = SONGS[index];
+        const hadEntry = Object.prototype.hasOwnProperty.call(personal, id);
+        const removedEntry = hadEntry ? { ...personal[id] } : null;
+
+        lastDeleted = { song: removedSong, index, entry: removedEntry };
+
+        SONGS = [...SONGS.slice(0, index), ...SONGS.slice(index + 1)];
+        DATA = { ...DATA, songs: SONGS };
+        rebuildIndex();
+
+        if (hadEntry) {
+          delete personal[id];
+          savePersonal("song-delete", false);
+        }
+        if (ui.openMemoId === id) ui.openMemoId = null;
+        if (ui.randomSong && ui.randomSong.id === id) {
+          ui.randomSong = null;
+          document.getElementById("randomBanner").hidden = true;
+        }
+
+        syncCatalogToCloud("song-delete");
+        updateStats();
+        render();
+
+        const titleText = decodeHtmlEntities(removedSong.title);
+        showToast(`${titleText} 삭제됨`, {
+          undoLabel: "실행취소",
+          duration: 6000,
+          onUndo: () => restoreLastDeleted()
+        });
+      }
+
+      function restoreLastDeleted() {
+        if (!lastDeleted) return;
+        const { song, index, entry } = lastDeleted;
+        lastDeleted = null;
+
+        if (!SONGS.some((s) => s.id === song.id)) {
+          const insertAt = Math.max(0, Math.min(index, SONGS.length));
+          SONGS = [...SONGS.slice(0, insertAt), song, ...SONGS.slice(insertAt)];
+          DATA = { ...DATA, songs: SONGS };
+          rebuildIndex();
+        }
+        if (entry) {
+          personal[song.id] = entry;
+          savePersonal("song-restore", false);
+        }
+
+        syncCatalogToCloud("song-restore");
+        updateStats();
+        render();
+        showToast(`${decodeHtmlEntities(song.title)} 복원했어요`);
       }
 
       async function copyNumber(label, num) {
@@ -1387,6 +1608,7 @@
               <button type="button" class="act-btn fav" data-fav="${esc(s.id)}" aria-pressed="${st.fav}">${st.fav ? "♥ 찜함" : "♡ 찜"}</button>
               <button type="button" class="act-btn sung" data-sung="${esc(s.id)}" aria-pressed="${st.sung}">${st.sung ? "✓ 불렀어요" : "불렀음"}</button>
               ${s.yt ? `<a class="yt-link" href="${esc(s.yt)}" target="_blank" rel="noopener noreferrer">${s.yt.includes("results?") ? "가사 검색 ↗" : "가사 영상 ↗"}</a>` : ""}
+              <button type="button" class="del-btn ${s.yt ? "" : "push-right"}" data-delete="${esc(s.id)}" aria-label="${esc(s.title)} 삭제" title="곡 삭제">${TRASH_ICON_SVG}</button>
             </div>
           </article>
         `;
@@ -1410,6 +1632,7 @@
               <button type="button" class="row-ico-btn fav" data-fav="${esc(s.id)}" aria-pressed="${st.fav}" aria-label="찜">${st.fav ? "♥" : "♡"}</button>
               <button type="button" class="row-ico-btn sung" data-sung="${esc(s.id)}" aria-pressed="${st.sung}" aria-label="불렀음">✓</button>
               ${s.yt ? `<a class="row-ico-btn" href="${esc(s.yt)}" target="_blank" rel="noopener noreferrer" aria-label="가사 영상">↗</a>` : ""}
+              <button type="button" class="row-ico-btn del" data-delete="${esc(s.id)}" aria-label="${esc(s.title)} 삭제" title="곡 삭제">${TRASH_ICON_SVG}</button>
             </div>
           </div>
         `;
@@ -1548,6 +1771,11 @@
         const copyBtn = e.target.closest("[data-copy]");
         if (copyBtn) {
           copyNumber(copyBtn.dataset.label, copyBtn.dataset.copy);
+          return;
+        }
+        const delBtn = e.target.closest("[data-delete]");
+        if (delBtn) {
+          openDeleteConfirm(delBtn.dataset.delete);
           return;
         }
         const favBtn = e.target.closest("[data-fav]");
@@ -1718,6 +1946,22 @@
         if (btn) btn.focus();
       });
 
+      // Delete confirmation dialog events
+      document.getElementById("confirmCancelBtn").addEventListener("click", closeDeleteConfirm);
+      document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+        const id = pendingDeleteId;
+        closeDeleteConfirm();
+        if (id) deleteSongById(id);
+      });
+      document.getElementById("confirmBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "confirmBackdrop") closeDeleteConfirm();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !document.getElementById("confirmBackdrop").hidden) {
+          closeDeleteConfirm();
+        }
+      });
+
       // Sync initial view toggle UI
       applyViewMode(ui.view);
 
@@ -1729,7 +1973,7 @@
       window.VOCAL_APP = {
         getFallbackCatalog: () => FALLBACK_DATA,
         applyCatalog: (catalog) => {
-          if (!catalog || !Array.isArray(catalog.songs) || !catalog.songs.length) return;
+          if (!catalog || !Array.isArray(catalog.songs)) return;
           const normalized = normalizeCatalogData(catalog);
           DATA = normalized;
           SONGS = normalized.songs;
