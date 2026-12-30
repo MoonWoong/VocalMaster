@@ -56,8 +56,8 @@ rules_version = '2';
 //   - updatedAt: timestamp (required, == request.time on create and update)
 //
 // Collection: vocalmaster_catalog
-// Document ID: 'default' (singleton; writes to other IDs denied)
-// Access: Public get('default')/list/create/update; delete denied
+// Document ID: 'main' (singleton; writes to other IDs denied)
+// Access: Public get('main')/list/create/update; delete denied
 // Fields (exact set required on create and update):
 //   - songs: list (required, size <= 500)
 //   - courses: list (required, size <= 50)
@@ -268,16 +268,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 3. VocalMaster — Catalog singleton (`default`)
+    // 3. VocalMaster — Catalog singleton (`main`)
     // WARNING: Unauthenticated access; delete disabled to protect catalog data.
     match /vocalmaster_catalog/{catalogId} {
-      allow get: if catalogId == 'default';
+      allow get: if catalogId == 'main';
       allow list: if true;
 
-      allow create: if catalogId == 'default' &&
+      allow create: if catalogId == 'main' &&
         isValidVocalCatalog(request.resource.data);
 
-      allow update: if catalogId == 'default' &&
+      allow update: if catalogId == 'main' &&
         isValidVocalCatalog(request.resource.data);
 
       allow delete: if false;
