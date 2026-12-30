@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="ko" data-theme="paper">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>M's Record — 남자 보컬 추천곡</title>
+  <meta name="description" content="TJ·금영 번호 복사, 초성 검색, 키 조절, 개인 메모, 랜덤 선곡을 지원하는 남자 보컬 추천곡 수첩." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Unified MsRecord Cozy Theme + Vocal Indigo Accent */
+    :root {
+      --bg: #f6efe4;
+      --bg-sticky: rgba(246, 239, 228, 0.92);
+      --surface: #fdfaf5;
+      --surface-soft: #f2eadc;
+      --ink: #2b241d;
+      --ink-muted: #6e6053;
+      --line: rgba(92, 74, 54, 0.14);
+      --line-strong: rgba(92, 74, 54, 0.26);
+      --accent: #5e6da8;
+      --accent-hover: #4f5e96;
+      --accent-soft: #eaeef8;
+      --easy: #2e7657;
+      --easy-soft: #e2f1ea;
+      --mid: #9a6d18;
+      --mid-soft: #f7eed6;
+      --high: #b04b36;
+      --high-soft: #f8e4df;
+      --unknown: #6b645c;
+      --unknown-soft: #ece7df;
+      --fav: #c04e5e;
+      --fav-soft: #fbe8eb;
+      --sung: #2e7657;
+      --sung-soft: #e2f1ea;
+      --shadow: 0 10px 30px rgba(72, 52, 32, 0.07);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --dot: rgba(120, 96, 70, 0.08);
+
+      /* 6-step Typography Scale */
+      --fs-xs: 12px;
+      --fs-sm: 13px;
+      --fs-base: 14.5px;
+      --fs-lg: 17px;
+      --fs-xl: 22px;
+      --fs-2xl: clamp(28px, 4.5vw, 38px);
+
+      --font-body: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Cormorant Garamond", serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    html[data-theme="night"] {
+      --bg: #181411;
+      --bg-sticky: rgba(24, 20, 17, 0.92);
+      --surface: #221c18;
+      --surface-soft: #2c241f;
+      --ink: #f3ece1;
+      --ink-muted: #b3a494;
+      --line: rgba(243, 236, 225, 0.12);
+      --line-strong: rgba(243, 236, 225, 0.24);
+      --accent: #8fa0e0;
+      --accent-hover: #a5b4eb;
+      --accent-soft: #252b40;
+      --easy: #7cd1ab;
+      --easy-soft: #1b3128;
+      --mid: #e6bf6e;
+      --mid-soft: #352c1b;
+      --high: #f0957f;
+      --high-soft: #38221e;
+      --unknown: #b0a89d;
+      --unknown-soft: #2f2a25;
+      --fav: #f08e9c;
+      --fav-soft: #3a2328;
+      --sung: #7cd1ab;
+      --sung-soft: #1b3128;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+      --dot: rgba(255, 240, 220, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    .desk-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    button, input, select, textarea, a { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .wrap {
+      position: relative;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 16px calc(64px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      text-decoration: none;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .back-link:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent); }
+    html.in-frame .back-link { display: none; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .pill-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .pill-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .pill-btn.primary:hover { background: var(--accent-hover); }
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d8a24a;
+    }
+    html[data-theme="night"] .pill-dot { background: #8ea6d8; }
+
+    /* Hero Card */
+    .hero {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px 24px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: linear-gradient(90deg, #5e6da8, #8c98cb, #b8873c);
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+    }
+    .date-tag {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    .hero-sub {
+      margin: 0 0 18px;
+      font-size: var(--fs-base);
+      color: var(--ink-muted);
+      max-width: 64ch;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 680px) {
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stat {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+    .stat-label { font-size: var(--fs-xs); color: var(--ink-muted); }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xl);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    /* Random Spotlight Banner */
+    .random-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .random-info { min-width: 0; }
+    .random-kicker { font-size: var(--fs-xs); font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+    .random-title { font-size: var(--fs-lg); font-weight: 700; }
+    .random-meta { font-size: var(--fs-sm); color: var(--ink-muted); }
+    .random-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Sticky Tabs */
+    .tabs-bar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      margin: 0 -16px 10px;
+      padding: 8px 16px;
+      background: var(--bg-sticky);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+    }
+    .tabs-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab:hover { border-color: var(--accent); color: var(--ink); }
+    .tab[aria-selected="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+    .tab-cnt {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      opacity: 0.72;
+    }
+
+    /* Main Panel */
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Controls Toolbar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px dashed var(--line-strong);
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .search-box input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 38px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      font-size: var(--fs-base);
+    }
+    .search-box input::placeholder { color: var(--ink-muted); font-size: var(--fs-sm); }
+    .search-ico {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .search-clear:hover { background: var(--surface-soft); color: var(--ink); }
+
+    .select-pill {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 3px;
+      background: var(--bg);
+    }
+    .view-btn {
+      border: 0;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .view-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .view-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .view-head h2 { margin: 0; font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.01em; }
+    .view-desc { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink-muted); }
+    .view-count {
+      font-family: var(--font-mono);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Card Grid */
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .song-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .song-card:hover {
+      border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+      box-shadow: 0 8px 20px rgba(72, 52, 32, 0.06);
+    }
+    .song-card.is-flash {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .cat-tag {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+    }
+    .badge {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge.easy { background: var(--easy-soft); color: var(--easy); }
+    .badge.mid { background: var(--mid-soft); color: var(--mid); }
+    .badge.high { background: var(--high-soft); color: var(--high); }
+    .badge.unknown { background: var(--unknown-soft); color: var(--unknown); }
+    .badge.extra { background: var(--accent-soft); color: var(--accent); }
+
+    .song-title {
+      margin: 0;
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .song-meta {
+      margin: 2px 0 0;
+      font-size: var(--fs-sm);
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .song-meta time { font-family: var(--font-mono); font-size: var(--fs-xs); }
+    .song-point {
+      margin: 0;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: var(--fs-sm);
+      color: var(--ink-muted);
+    }
+
+    /* Karaoke Numbers */
+    .num-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .num-btn {
+      flex: 1 1 110px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .num-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .num-btn:active { transform: scale(0.98); }
+    .num-label { font-size: var(--fs-xs); font-weight: 700; color: var(--ink-muted); }
+    .num-val { font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 600; color: var(--ink); }
+    .num-empty {
+      flex: 1 1 110px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--line);
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+    }
+
+    /* Key Adjust & Memo Controls */
+    .personal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+    .key-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      padding: 2px 4px;
+    }
+    .key-step-btn {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: var(--fs-base);
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+    }
+    .key-step-btn:hover { background: var(--surface-soft); color: var(--ink); }
+    .key-val {
+      min-width: 48px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .key-val.is-shifted { color: var(--accent); }
+
+    .memo-toggle {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .memo-toggle.has-memo {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .memo-preview {
+      margin: 0;
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+      padding: 6px 10px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 8px 8px 0;
+    }
+    .memo-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .memo-editor textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      font-size: var(--fs-sm);
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    /* Card Bottom Actions */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+    }
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .act-btn.fav[aria-pressed="true"] { background: var(--fav-soft); border-color: var(--fav); color: var(--fav); }
+    .act-btn.sung[aria-pressed="true"] { background: var(--sung-soft); border-color: var(--sung); color: var(--sung); }
+    .yt-link {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .yt-link:hover { background: var(--accent-hover); }
+
+    /* Compact List View */
+    .song-grid.is-compact {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .song-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) auto auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .song-row:hover { border-color: var(--accent); }
+    .row-main { min-width: 0; }
+    .row-title {
+      font-size: var(--fs-base);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-sub {
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .row-nums { display: inline-flex; gap: 6px; }
+    .row-num {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .row-num:hover { border-color: var(--accent); color: var(--accent); }
+    .row-btns { display: inline-flex; gap: 4px; align-items: center; }
+    .row-ico-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: var(--fs-xs);
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+    }
+    .row-ico-btn.fav[aria-pressed="true"] { background: var(--fav-soft); border-color: var(--fav); color: var(--fav); }
+    .row-ico-btn.sung[aria-pressed="true"] { background: var(--sung-soft); border-color: var(--sung); color: var(--sung); }
+
+    @media (max-width: 680px) {
+      .song-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 8px;
+      }
+      .row-nums { grid-column: 1 / -1; }
+    }
+
+    /* Curated Courses */
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .course-card {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .course-head { display: flex; align-items: center; gap: 10px; }
+    .course-no {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .course-head h3 { margin: 0; font-size: var(--fs-lg); }
+    .course-head p { margin: 2px 0 0; font-size: var(--fs-xs); color: var(--ink-muted); }
+    .course-step {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .step-top { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--accent); font-weight: 700; }
+    .course-step h4 { margin: 0; font-size: var(--fs-base); }
+    .step-note { margin: 0; font-size: var(--fs-xs); color: var(--ink-muted); }
+
+    .tip-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .tip-box h3 { margin: 0 0 8px; font-size: var(--fs-base); }
+    .tip-box ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--ink-muted); }
+
+    .ref-list { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+    .ref-list h3 { margin: 0 0 8px; font-size: var(--fs-base); }
+    .ref-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      margin-bottom: 6px;
+      font-size: var(--fs-sm);
+    }
+
+    /* Empty & Backup Footer */
+    .empty {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+    .empty h3 { margin: 0 0 6px; color: var(--ink); font-size: var(--fs-lg); }
+    .backup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+    }
+    .backup-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+  <script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+</head>
+<body>
+  <div class="desk-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav class="top-bar" aria-label="상단 메뉴">
+      <a class="back-link" href="index.html">← M’s Room으로</a>
+      <div class="top-actions">
+        <button id="randomBtn" class="pill-btn primary" type="button">🎲 오늘 뭐 부르지?</button>
+        <button id="themeToggle" class="pill-btn" type="button" title="Paper / Night 전환">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="themeLabel">Paper</span>
+        </button>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="hero-top">
+        <span class="kicker">VOCAL · 곡번호 수첩</span>
+        <span class="date-tag">2026.12.29 업데이트</span>
+      </div>
+      <h1>남자 보컬 추천곡</h1>
+      <p class="hero-sub">초성 검색·키 조절·개인 메모·랜덤 선곡을 한 번에. 노래방에서는 <strong>간단히 보기</strong>로 번호만 빠르게 훑어보세요.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-label">전체 곡 수</div><div class="stat-val" id="statTotal">0</div></div>
+        <div class="stat"><div class="stat-label">찜한 곡</div><div class="stat-val" id="statFav">0</div></div>
+        <div class="stat"><div class="stat-label">불렀음</div><div class="stat-val" id="statSung">0</div></div>
+        <div class="stat"><div class="stat-label">내 키·메모</div><div class="stat-val" id="statPersonal">0</div></div>
+      </div>
+    </header>
+
+    <div id="randomBanner" class="random-banner" hidden>
+      <div class="random-info">
+        <div class="random-kicker">🎲 오늘의 추천 선곡</div>
+        <div class="random-title" id="randomTitle"></div>
+        <div class="random-meta" id="randomMeta"></div>
+      </div>
+      <div class="random-actions">
+        <button id="randomCopyTj" class="pill-btn" type="button"></button>
+        <button id="randomJump" class="pill-btn primary" type="button">곡으로 이동</button>
+        <button id="randomAgain" class="pill-btn" type="button">다시 뽑기</button>
+        <button id="randomClose" class="pill-btn" type="button" aria-label="추천 닫기">✕</button>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <div class="tabs-scroll" role="tablist" aria-label="카테고리" id="tabs"></div>
+    </div>
+
+    <main class="sheet">
+      <div id="toolbar" class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <span class="search-ico" aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="제목·가수·초성(ㅈㅅㅎ)·한 줄 평(고음, 잔잔)..." autocomplete="off" />
+            <button id="searchClear" class="search-clear" type="button" hidden aria-label="검색어 지우기">✕</button>
+          </div>
+          <select id="sortSelect" class="select-pill" aria-label="정렬">
+            <option value="default">기본순</option>
+            <option value="latest">최신 발매순</option>
+            <option value="title">가나다순</option>
+            <option value="unsung">안 부른 곡 먼저</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="보기 방식">
+            <button id="viewCardBtn" class="view-btn" type="button" aria-pressed="true">카드</button>
+            <button id="viewListBtn" class="view-btn" type="button" aria-pressed="false">간단히</button>
+          </div>
+        </div>
+        <div class="chip-row" role="group" aria-label="난이도 및 상태 필터">
+          <button class="chip" type="button" data-diff="all" aria-pressed="true">난이도 전체</button>
+          <button class="chip" type="button" data-diff="easy" aria-pressed="false">무난</button>
+          <button class="chip" type="button" data-diff="mid" aria-pressed="false">중상</button>
+          <button class="chip" type="button" data-diff="high" aria-pressed="false">고난도</button>
+          <button class="chip" type="button" data-diff="unknown" aria-pressed="false">미확인</button>
+          <button class="chip" type="button" id="unsungOnlyBtn" aria-pressed="false">안 부른 곡만</button>
+          <button class="chip" type="button" id="memoOnlyBtn" aria-pressed="false">키·메모 있음</button>
+        </div>
+      </div>
+
+      <div id="viewHead" class="view-head">
+        <div>
+          <h2 id="viewTitle">전체</h2>
+          <p id="viewDesc" class="view-desc"></p>
+        </div>
+        <span id="viewCount" class="view-count">0곡</span>
+      </div>
+
+      <div id="contentArea"></div>
+
+      <div class="backup-bar">
+        <span>찜·불렀음·키 조절·메모는 이 브라우저에 자동 저장됩니다.</span>
+        <div class="backup-btns">
+          <button id="exportJsonBtn" class="pill-btn" type="button">백업 내보내기</button>
+          <button id="importJsonBtn" class="pill-btn" type="button">백업 불러오기</button>
+          <input id="importFileInput" type="file" accept="application/json" hidden />
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/vocal-data.js"></script>
+  <script>
+    (() => {
+      const DATA = window.VOCAL_DATA || { songs: [], courses: [], refs: [], tips: [] };
+      const SONGS = Array.isArray(DATA.songs) ? DATA.songs : [];
+      const THEME_KEY = "msrecord:theme";
+      const STATE_KEY = "kp:state:v2";
+      const VIEW_KEY = "kp:view-mode";
+
+      const CHOSUNG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+      function toChosung(str) {
+        let out = "";
+        for (const ch of String(str || "")) {
+          const code = ch.charCodeAt(0);
+          if (code >= 0xac00 && code <= 0xd7a3) {
+            out += CHOSUNG[Math.floor((code - 0xac00) / 588)];
+          } else if (ch !== " ") {
+            out += ch.toLowerCase();
+          }
+        }
+        return out;
+      }
+      function norm(str) {
+        return String(str || "").toLowerCase().replace(/\s+/g, "");
+      }
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Precompute searchable index including chosung & one-line point/badges
+      const INDEX = new Map();
+      SONGS.forEach((s) => {
+        const full = [s.title, s.artist, s.catLabel, s.diffLabel, s.point, (s.badges || []).join(" "), s.tj, s.ky].join(" ");
+        INDEX.set(s.id, {
+          text: norm(full),
+          cho: toChosung(s.title) + " " + toChosung(s.artist) + " " + toChosung(s.point)
+        });
+      });
+
+      function loadPersonalState() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch {}
+        // Migrate legacy v1 fav/sung flags once
+        const migrated = {};
+        SONGS.forEach((s) => {
+          try {
+            const fav = localStorage.getItem("kp:fav:" + s.id) === "1";
+            const sung = localStorage.getItem("kp:sung:" + s.id) === "1";
+            if (fav || sung) migrated[s.id] = { fav, sung, key: 0, memo: "" };
+          } catch {}
+        });
+        return migrated;
+      }
+
+      let personal = loadPersonalState();
+      function savePersonal() {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(personal)); } catch {}
+      }
+      function getEntry(id) {
+        return personal[id] || { fav: false, sung: false, key: 0, memo: "" };
+      }
+      function patchEntry(id, patch) {
+        const next = { ...getEntry(id), ...patch };
+        if (!next.fav && !next.sung && !next.key && !(next.memo || "").trim()) {
+          delete personal[id];
+        } else {
+          personal[id] = next;
+        }
+        savePersonal();
+        updateStats();
+      }
+
+      const ui = {
+        tab: "all",
+        diff: "all",
+        unsungOnly: false,
+        memoOnly: false,
+        query: "",
+        sort: "default",
+        view: localStorage.getItem(VIEW_KEY) === "list" ? "list" : "card",
+        openMemoId: null,
+        randomSong: null
+      };
+
+      const TABS = [
+        { id: "all", label: "전체", desc: "전체 곡 목록 — 만찬가(원곡·태연 2버전) 포함 실제 곡 수 기준" },
+        { id: "course", label: "추천 코스", desc: "워밍업 3곡 → 메인 감성·하이라이트 3곡 → 마무리 3곡 추천 조합" },
+        { id: "ballad", label: "발라드", desc: "호소력 짙은 감성 발라드와 정통 보컬곡 모음" },
+        { id: "band", label: "밴드·록", desc: "시원한 록 발라드와 분위기 전환용 밴드곡" },
+        { id: "rnb", label: "R&B·인디", desc: "부드러운 그루브와 트렌디한 감성곡" },
+        { id: "throwback", label: "추억 명곡", desc: "함께 따라 부르기 좋은 검증된 클래식" },
+        { id: "extra", label: "추가 후보", desc: "상황에 따라 골라 부르기 좋은 확장 후보곡" },
+        { id: "fav", label: "찜한 곡", desc: "하트를 눌러 모아 둔 나만의 애창 리스트" }
+      ];
+
+      function countSongs(list) {
+        return list.reduce((sum, s) => sum + (s.songCount || 1), 0);
+      }
+      function tabMatches(s, tab) {
+        if (tab === "all") return true;
+        if (tab === "fav") return getEntry(s.id).fav;
+        if (tab === "extra") return s.group === "extra";
+        return s.cat === tab;
+      }
+
+      function getFilteredSongs() {
+        const qRaw = ui.query.trim();
+        const qNorm = norm(qRaw);
+        const isChoQuery = /^[ㄱ-ㅎ\s]+$/.test(qRaw) && qNorm.length > 0;
+
+        let list = SONGS.filter((s) => {
+          if (!tabMatches(s, ui.tab)) return false;
+          if (ui.diff !== "all" && s.diff !== ui.diff) return false;
+          const st = getEntry(s.id);
+          if (ui.unsungOnly && st.sung) return false;
+          if (ui.memoOnly && !st.key && !(st.memo || "").trim()) return false;
+          if (qNorm) {
+            const idx = INDEX.get(s.id);
+            const hay = idx.text + " " + norm(st.memo || "");
+            if (isChoQuery) {
+              if (!idx.cho.replace(/\s+/g, "").includes(qNorm)) return false;
+            } else if (!hay.includes(qNorm) && !idx.cho.replace(/\s+/g, "").includes(qNorm)) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+        if (ui.sort === "latest") {
+          list = [...list].sort((a, b) => (b.release || "").localeCompare(a.release || ""));
+        } else if (ui.sort === "title") {
+          list = [...list].sort((a, b) => (a.title || "").localeCompare(b.title || "", "ko"));
+        } else if (ui.sort === "unsung") {
+          list = [...list].sort((a, b) => Number(getEntry(a.id).sung) - Number(getEntry(b.id).sung));
+        }
+        return list;
+      }
+
+      function keyLabel(k) {
+        if (!k) return "원키";
+        return (k > 0 ? "+" : "") + k + "키";
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 1900);
+      }
+
+      async function copyNumber(label, num) {
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(num);
+            ok = true;
+          } catch {}
+        }
+        if (!ok) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = num;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand("copy");
+            ta.remove();
+          } catch {}
+        }
+        showToast(ok ? `${label} ${num} 복사했어요` : `${label} ${num} — 직접 길게 눌러 복사해 주세요`);
+      }
+
+      function updateStats() {
+        document.getElementById("statTotal").textContent = countSongs(SONGS) + "곡";
+        let favCount = 0, sungCount = 0, personalCount = 0;
+        SONGS.forEach((s) => {
+          const e = getEntry(s.id);
+          const n = s.songCount || 1;
+          if (e.fav) favCount += n;
+          if (e.sung) sungCount += n;
+          if (e.key || (e.memo || "").trim()) personalCount += 1;
+        });
+        document.getElementById("statFav").textContent = favCount + "곡";
+        document.getElementById("statSung").textContent = sungCount + "곡";
+        document.getElementById("statPersonal").textContent = personalCount + "곡";
+        renderTabs();
+      }
+
+      function renderTabs() {
+        const wrap = document.getElementById("tabs");
+        wrap.innerHTML = TABS.map((t) => {
+          const cnt = t.id === "course"
+            ? (DATA.courses || []).length
+            : countSongs(SONGS.filter((s) => tabMatches(s, t.id)));
+          const on = ui.tab === t.id;
+          return `<button type="button" class="tab" role="tab" data-tab="${t.id}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${esc(t.label)}<span class="tab-cnt">${cnt}</span></button>`;
+        }).join("");
+      }
+
+      function renderSongCard(s) {
+        const st = getEntry(s.id);
+        const isMemoOpen = ui.openMemoId === s.id;
+        const memoTrim = (st.memo || "").trim();
+        const extraBadges = (s.badges || []).map((b) => `<span class="badge extra">${esc(b)}</span>`).join("");
+        const versionBadge = s.songCount > 1 ? `<span class="badge extra">${s.songCount}버전 합본</span>` : "";
+
+        const tjHtml = s.tj
+          ? `<button type="button" class="num-btn" data-copy="${esc(s.tj)}" data-label="TJ"><span class="num-label">TJ</span><span class="num-val">${esc(s.tj)}</span></button>`
+          : `<span class="num-empty">TJ 미등록</span>`;
+        const kyHtml = s.ky
+          ? `<button type="button" class="num-btn" data-copy="${esc(s.ky)}" data-label="금영"><span class="num-label">금영</span><span class="num-val">${esc(s.ky)}</span></button>`
+          : `<span class="num-empty">금영 미등록</span>`;
+
+        return `
+          <article class="song-card" id="song-${esc(s.id)}" data-id="${esc(s.id)}">
+            <div class="card-top">
+              <div class="tag-group">
+                <span class="cat-tag">${esc(s.catLabel)}</span>
+                ${versionBadge}${extraBadges}
+              </div>
+              <span class="badge ${esc(s.diff)}">${esc(s.diffLabel || s.diff)}</span>
+            </div>
+            <div>
+              <h3 class="song-title">${esc(s.title)}</h3>
+              <p class="song-meta"><span>${esc(s.artist)}</span>${s.release ? `<span>·</span><time>${esc(s.release)}</time>` : ""}</p>
+            </div>
+            ${s.point ? `<p class="song-point">${esc(s.point)}</p>` : ""}
+            <div class="num-row">${tjHtml}${kyHtml}</div>
+            <div class="personal-row">
+              <div class="key-ctrl" aria-label="${esc(s.title)} 키 조절">
+                <button type="button" class="key-step-btn" data-key-delta="-1" data-id="${esc(s.id)}" aria-label="반키 내리기">−</button>
+                <span class="key-val ${st.key ? "is-shifted" : ""}">${keyLabel(st.key)}</span>
+                <button type="button" class="key-step-btn" data-key-delta="1" data-id="${esc(s.id)}" aria-label="반키 올리기">+</button>
+              </div>
+              <button type="button" class="memo-toggle ${memoTrim ? "has-memo" : ""}" data-memo-toggle="${esc(s.id)}">
+                ${isMemoOpen ? "메모 닫기" : memoTrim ? "메모 수정" : "+ 메모"}
+              </button>
+            </div>
+            ${!isMemoOpen && memoTrim ? `<p class="memo-preview">${esc(memoTrim)}</p>` : ""}
+            ${isMemoOpen ? `
+              <div class="memo-editor">
+                <textarea data-memo-input="${esc(s.id)}" placeholder="예: 2절 브릿지 힘 빼고, -1키가 딱 편함">${esc(st.memo || "")}</textarea>
+                <button type="button" class="pill-btn primary" data-memo-save="${esc(s.id)}">메모 저장</button>
+              </div>
+            ` : ""}
+            <div class="card-actions">
+              <button type="button" class="act-btn fav" data-fav="${esc(s.id)}" aria-pressed="${st.fav}">${st.fav ? "♥ 찜함" : "♡ 찜"}</button>
+              <button type="button" class="act-btn sung" data-sung="${esc(s.id)}" aria-pressed="${st.sung}">${st.sung ? "✓ 불렀어요" : "불렀음"}</button>
+              ${s.yt ? `<a class="yt-link" href="${esc(s.yt)}" target="_blank" rel="noopener noreferrer">${s.yt.includes("results?") ? "가사 검색 ↗" : "가사 영상 ↗"}</a>` : ""}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderSongRow(s) {
+        const st = getEntry(s.id);
+        const keyChip = st.key ? ` · ${keyLabel(st.key)}` : "";
+        const memoChip = (st.memo || "").trim() ? " · 메모" : "";
+        return `
+          <div class="song-row" id="song-${esc(s.id)}" data-id="${esc(s.id)}">
+            <div class="row-main">
+              <div class="row-title">${esc(s.title)}</div>
+              <div class="row-sub"><span>${esc(s.artist)}</span><span>· ${esc(s.catLabel)}${keyChip}${memoChip}</span></div>
+            </div>
+            <div class="row-nums">
+              ${s.tj ? `<button type="button" class="row-num" data-copy="${esc(s.tj)}" data-label="TJ">TJ ${esc(s.tj)}</button>` : ""}
+              ${s.ky ? `<button type="button" class="row-num" data-copy="${esc(s.ky)}" data-label="금영">KY ${esc(s.ky)}</button>` : ""}
+            </div>
+            <div class="row-btns">
+              <button type="button" class="row-ico-btn fav" data-fav="${esc(s.id)}" aria-pressed="${st.fav}" aria-label="찜">${st.fav ? "♥" : "♡"}</button>
+              <button type="button" class="row-ico-btn sung" data-sung="${esc(s.id)}" aria-pressed="${st.sung}" aria-label="불렀음">✓</button>
+              ${s.yt ? `<a class="row-ico-btn" href="${esc(s.yt)}" target="_blank" rel="noopener noreferrer" aria-label="가사 영상">↗</a>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCourses() {
+        const courses = DATA.courses || [];
+        const tips = DATA.tips || [];
+        let html = `<div class="course-grid">`;
+        courses.forEach((c) => {
+          html += `<section class="course-card">
+            <div class="course-head">
+              <span class="course-no">${esc(c.no)}</span>
+              <div><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p></div>
+            </div>
+            ${c.steps.map((st) => `
+              <div class="course-step">
+                <div class="step-top"><span>${esc(st.order)}</span></div>
+                <h4>${esc(st.title)}</h4>
+                <div class="song-meta">${esc(st.artist)}</div>
+                ${st.note ? `<p class="step-note">${esc(st.note)}</p>` : ""}
+                <div class="num-row">
+                  ${st.tj ? `<button type="button" class="num-btn" data-copy="${esc(st.tj)}" data-label="TJ"><span class="num-label">TJ</span><span class="num-val">${esc(st.tj)}</span></button>` : ""}
+                  ${st.ky ? `<button type="button" class="num-btn" data-copy="${esc(st.ky)}" data-label="금영"><span class="num-label">금영</span><span class="num-val">${esc(st.ky)}</span></button>` : ""}
+                </div>
+                ${st.yt ? `<a class="yt-link" style="margin-left:0;align-self:flex-start" href="${esc(st.yt)}" target="_blank" rel="noopener noreferrer">가사 영상 ↗</a>` : ""}
+              </div>
+            `).join("")}
+          </section>`;
+        });
+        html += `</div>`;
+        if (tips.length) {
+          html += `<div class="tip-box"><h3>선곡·목 관리 팁</h3><ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
+        }
+        return html;
+      }
+
+      function renderRefs() {
+        const refs = DATA.refs || [];
+        if (!refs.length || ui.tab !== "extra") return "";
+        return `<div class="ref-list"><h3>참고 목록</h3>${refs.map((r) => `
+          <div class="ref-item">
+            <div><strong>${esc(r.title)}</strong><div style="font-size:var(--fs-xs);color:var(--ink-muted)">${esc(r.meta)}</div></div>
+            <div style="text-align:right;font-family:var(--font-mono);font-size:var(--fs-xs)">${esc(r.nums)}<div style="color:var(--ink-muted)">${esc(r.side)}</div></div>
+          </div>
+        `).join("")}</div>`;
+      }
+
+      function render() {
+        const toolbar = document.getElementById("toolbar");
+        const area = document.getElementById("contentArea");
+        const tabMeta = TABS.find((t) => t.id === ui.tab) || TABS[0];
+        document.getElementById("viewTitle").textContent = tabMeta.label;
+        document.getElementById("viewDesc").textContent = tabMeta.desc;
+
+        if (ui.tab === "course") {
+          toolbar.hidden = true;
+          document.getElementById("viewCount").textContent = `${(DATA.courses || []).length}개 코스`;
+          area.innerHTML = renderCourses();
+          return;
+        }
+
+        toolbar.hidden = false;
+        const list = getFilteredSongs();
+        const totalSongs = countSongs(list);
+        document.getElementById("viewCount").textContent = `${totalSongs}곡`;
+
+        if (!list.length) {
+          area.innerHTML = `
+            <div class="empty">
+              <h3>조건에 맞는 곡이 없어요</h3>
+              <p>검색어(또는 초성)나 필터를 초기화해 보세요.</p>
+              <button type="button" class="pill-btn primary" id="emptyResetBtn">필터 초기화</button>
+            </div>
+          `;
+          return;
+        }
+
+        const isList = ui.view === "list";
+        area.innerHTML = `<div class="song-grid ${isList ? "is-compact" : ""}">${list.map(isList ? renderSongRow : renderSongCard).join("")}</div>${renderRefs()}`;
+      }
+
+      function pickRandom() {
+        const candidates = ui.tab === "course" ? SONGS : getFilteredSongs();
+        const unsung = candidates.filter((s) => !getEntry(s.id).sung);
+        const pool = unsung.length ? unsung : (candidates.length ? candidates : SONGS);
+        if (!pool.length) return;
+        let pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && ui.randomSong && pick.id === ui.randomSong.id) {
+          pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+        }
+        ui.randomSong = pick;
+        const st = getEntry(pick.id);
+        document.getElementById("randomTitle").textContent = `${pick.title} — ${pick.artist}`;
+        document.getElementById("randomMeta").textContent = `${pick.catLabel} · ${pick.diffLabel}${st.key ? " · " + keyLabel(st.key) : ""}${st.sung ? " · 불렀음" : " · 안 부른 곡"}`;
+        const copyBtn = document.getElementById("randomCopyTj");
+        copyBtn.textContent = pick.tj ? `TJ ${pick.tj} 복사` : "번호 없음";
+        copyBtn.hidden = !pick.tj;
+        document.getElementById("randomBanner").hidden = false;
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY) || "paper";
+        document.documentElement.setAttribute("data-theme", saved);
+        document.getElementById("themeLabel").textContent = saved === "night" ? "Night" : "Paper";
+        document.getElementById("themeToggle").addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme") === "night" ? "night" : "paper";
+          const next = cur === "night" ? "paper" : "night";
+          document.documentElement.setAttribute("data-theme", next);
+          localStorage.setItem(THEME_KEY, next);
+          document.getElementById("themeLabel").textContent = next === "night" ? "Night" : "Paper";
+        });
+      }
+
+      // Events
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest("[data-tab]");
+        if (tabBtn) {
+          ui.tab = tabBtn.dataset.tab;
+          renderTabs();
+          render();
+          return;
+        }
+        const copyBtn = e.target.closest("[data-copy]");
+        if (copyBtn) {
+          copyNumber(copyBtn.dataset.label, copyBtn.dataset.copy);
+          return;
+        }
+        const favBtn = e.target.closest("[data-fav]");
+        if (favBtn) {
+          const id = favBtn.dataset.fav;
+          patchEntry(id, { fav: !getEntry(id).fav });
+          render();
+          return;
+        }
+        const sungBtn = e.target.closest("[data-sung]");
+        if (sungBtn) {
+          const id = sungBtn.dataset.sung;
+          patchEntry(id, { sung: !getEntry(id).sung });
+          render();
+          return;
+        }
+        const keyBtn = e.target.closest("[data-key-delta]");
+        if (keyBtn) {
+          const id = keyBtn.dataset.id;
+          const delta = Number(keyBtn.dataset.keyDelta);
+          const nextKey = Math.max(-6, Math.min(6, (getEntry(id).key || 0) + delta));
+          patchEntry(id, { key: nextKey });
+          render();
+          showToast(`키 조절: ${keyLabel(nextKey)}`);
+          return;
+        }
+        const memoToggle = e.target.closest("[data-memo-toggle]");
+        if (memoToggle) {
+          const id = memoToggle.dataset.memoToggle;
+          ui.openMemoId = ui.openMemoId === id ? null : id;
+          render();
+          return;
+        }
+        const memoSave = e.target.closest("[data-memo-save]");
+        if (memoSave) {
+          const id = memoSave.dataset.memoSave;
+          const inp = document.querySelector(`[data-memo-input="${id}"]`);
+          patchEntry(id, { memo: inp ? inp.value.trim() : "" });
+          ui.openMemoId = null;
+          render();
+          showToast("메모를 저장했어요");
+          return;
+        }
+        const diffBtn = e.target.closest("[data-diff]");
+        if (diffBtn) {
+          ui.diff = diffBtn.dataset.diff;
+          document.querySelectorAll("[data-diff]").forEach((b) => b.setAttribute("aria-pressed", String(b === diffBtn)));
+          render();
+          return;
+        }
+        if (e.target.id === "emptyResetBtn") {
+          ui.diff = "all";
+          ui.unsungOnly = false;
+          ui.memoOnly = false;
+          ui.query = "";
+          document.getElementById("searchInput").value = "";
+          document.getElementById("searchClear").hidden = true;
+          document.querySelectorAll("[data-diff]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.diff === "all")));
+          document.getElementById("unsungOnlyBtn").setAttribute("aria-pressed", "false");
+          document.getElementById("memoOnlyBtn").setAttribute("aria-pressed", "false");
+          render();
+        }
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        ui.query = e.target.value;
+        document.getElementById("searchClear").hidden = !ui.query;
+        render();
+      });
+      document.getElementById("searchClear").addEventListener("click", () => {
+        ui.query = "";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("searchClear").hidden = true;
+        render();
+      });
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        ui.sort = e.target.value;
+        render();
+      });
+      document.getElementById("unsungOnlyBtn").addEventListener("click", (e) => {
+        ui.unsungOnly = !ui.unsungOnly;
+        e.currentTarget.setAttribute("aria-pressed", String(ui.unsungOnly));
+        render();
+      });
+      document.getElementById("memoOnlyBtn").addEventListener("click", (e) => {
+        ui.memoOnly = !ui.memoOnly;
+        e.currentTarget.setAttribute("aria-pressed", String(ui.memoOnly));
+        render();
+      });
+      document.getElementById("viewCardBtn").addEventListener("click", () => {
+        ui.view = "card";
+        localStorage.setItem(VIEW_KEY, "card");
+        document.getElementById("viewCardBtn").setAttribute("aria-pressed", "true");
+        document.getElementById("viewListBtn").setAttribute("aria-pressed", "false");
+        render();
+      });
+      document.getElementById("viewListBtn").addEventListener("click", () => {
+        ui.view = "list";
+        localStorage.setItem(VIEW_KEY, "list");
+        document.getElementById("viewCardBtn").setAttribute("aria-pressed", "false");
+        document.getElementById("viewListBtn").setAttribute("aria-pressed", "true");
+        render();
+      });
+
+      // Random picker events
+      document.getElementById("randomBtn").addEventListener("click", pickRandom);
+      document.getElementById("randomAgain").addEventListener("click", pickRandom);
+      document.getElementById("randomClose").addEventListener("click", () => {
+        document.getElementById("randomBanner").hidden = true;
+      });
+      document.getElementById("randomCopyTj").addEventListener("click", () => {
+        if (ui.randomSong && ui.randomSong.tj) copyNumber("TJ", ui.randomSong.tj);
+      });
+      document.getElementById("randomJump").addEventListener("click", () => {
+        if (!ui.randomSong) return;
+        if (ui.tab === "course") ui.tab = "all";
+        renderTabs();
+        render();
+        const el = document.getElementById("song-" + ui.randomSong.id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("is-flash");
+          setTimeout(() => el.classList.remove("is-flash"), 1800);
+        }
+      });
+
+      // Backup Export / Import
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state: personal }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "msrecord-vocal-backup.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("백업 파일을 저장했어요");
+      });
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        document.getElementById("importFileInput").click();
+      });
+      document.getElementById("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const next = parsed.state || parsed;
+            if (next && typeof next === "object") {
+              personal = next;
+              savePersonal();
+              updateStats();
+              render();
+              showToast("백업을 불러왔어요!");
+            }
+          } catch {
+            showToast("올바른 JSON 백업 파일이 아니에요");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      // Keyboard arrow navigation on tabs
+      document.getElementById("tabs").addEventListener("keydown", (e) => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        const idx = TABS.findIndex((t) => t.id === ui.tab);
+        const next = (idx + (e.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
+        ui.tab = TABS[next].id;
+        renderTabs();
+        render();
+        const btn = document.querySelector(`[data-tab="${ui.tab}"]`);
+        if (btn) btn.focus();
+      });
+
+      // Sync initial view toggle UI
+      document.getElementById("viewCardBtn").setAttribute("aria-pressed", String(ui.view === "card"));
+      document.getElementById("viewListBtn").setAttribute("aria-pressed", String(ui.view === "list"));
+
+      initTheme();
+      updateStats();
+      render();
+    })();
+  </script>
+</body>
+</html>
