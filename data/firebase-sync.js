@@ -275,6 +275,9 @@ async function init() {
     catalogSaveQueue = catalogSaveQueue.then(async () => {
       try {
         await setDoc(catalogRef, payload);
+        if (typeof appHooks.updateCatalogDate === 'function') {
+          appHooks.updateCatalogDate(new Date().toISOString());
+        }
         console.info(
           `[VocalMaster] Catalog saved to Firestore (${reason}): ` +
           `${payload.songCount}곡 (${payload.cardCount}장 카드)`
@@ -323,7 +326,10 @@ async function init() {
             refs: Array.isArray(remote.refs) ? remote.refs : (fallback.refs || []),
             tips: Array.isArray(remote.tips) ? remote.tips : (fallback.tips || [])
           });
-          appHooks.applyCatalog(catalog, 'firestore');
+          const updatedAtIso = remote && remote.updatedAt && typeof remote.updatedAt.toDate === 'function'
+            ? remote.updatedAt.toDate().toISOString()
+            : null;
+          appHooks.applyCatalog(catalog, 'firestore', { updatedAt: updatedAtIso });
           console.info(
             `[VocalMaster] Catalog loaded from Firestore: ` +
             `${calcSongCount(catalog.songs)}곡 (${catalog.songs.length}장 카드), ` +
