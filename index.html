@@ -1007,6 +1007,16 @@
   <div class="wrap">
     <nav class="top-bar" aria-label="상단 메뉴">
       <a class="back-link" href="https://msrecord.netlify.app/">← M’s Room으로</a>
+      <script>
+        /* M's Room 복귀 링크: 이 앱이 Vercel(*.vercel.app)에서 열렸으면 MsRecord의 Vercel 주소로 연결 */
+        (function () {
+          var host = (location.hostname || "").toLowerCase();
+          if (host === "vercel.app" || host.slice(-11) === ".vercel.app") {
+            var link = document.querySelector(".back-link");
+            if (link) link.href = "https://msrecord.vercel.app/";
+          }
+        })();
+      </script>
       <div class="top-actions">
         <button id="randomBtn" class="pill-btn primary" type="button">🎲 오늘 뭐 부르지?</button>
         <button id="themeToggle" class="pill-btn" type="button" title="Paper / Night 전환">
