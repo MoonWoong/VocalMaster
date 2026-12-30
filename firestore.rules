@@ -1,182 +1,49 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model
-// ===============================================================
+// elated-pattern-rmn89 / ai-studio-77005e2c-8f9d-407a-868e-4f72a987475c
+// UNIFIED rules for the shared database of
+//   - MsRecord   (devNotes, msrecord_todo)
+//   - VocalMaster (vocalmaster_catalog, vocalmaster_state)
+// Keep this identical file in BOTH repos (MoonWoong/MsRecord firestore.rules
+// and MoonWoong/VocalMaster firestore.rules) and publish it from the
+// Firebase console for THIS database only, so syncing one app never drops
+// the other app's collections.
 //
-// Database: elated-pattern-rmn89 / ai-studio-77005e2c-8f9d-407a-868e-4f72a987475c
-// Shared by: M's Record (MsRecord) AND VocalMaster
-// Deploy this unified file from either repo so deploying one never
-// breaks the other's collections.
+// These are no-login personal apps (owner's explicit choice): request.auth
+// is NOT required, so every collection below is schema-validated and
+// everything else is denied by default. Never store secrets/keys/PII here.
 //
-// WARNING — UNAUTHENTICATED ACCESS (INTENTIONAL):
-// The owner explicitly requested passwordless / no-login usage for these
-// personal single-user apps. Because `request.auth` is NOT enforced on
-// the collections below, ANYONE who obtains the Firebase project config
-// or site URL can read, create, or overwrite documents (and delete
-// `devNotes`) within the schema limits below, or spam valid `devNotes`
-// documents until Firebase Auth (and/or App Check) is enabled.
-// Do NOT store secrets, API keys, credentials, or PII in this database.
-// Ready-to-use auth helper stubs (`isAuthenticated`, `isOwner`,
-// `isDocOwner`, `uidUnchanged`, `uidNotModified`) are included below
-// for future lockdown.
-//
-// Note on `list` rules for singleton collections:
-// `allow list: if true;` allows collection-level queries without
-// requiring a `where(documentId(), ...)` filter, while `create`/`update`
-// strictly lock writes to the single allowed document ID. Do NOT store
-// private admin documents in these collections.
-//
-// Note on list/map element validation:
-// Firestore Security Rules (CEL) cannot iterate over dynamic lists or
-// maps. Size limits bound element counts, and Firestore's 1 MiB document
-// size limit caps total payload size, but per-element schemas are not
-// enforced by these rules.
-//
-// ---------------------------------------------------------------
-// Collection: devNotes
-// Document ID: `noteId` (1..128 chars)
-// Access: Public get/list/create/update/delete (no auth) — strictly schema-validated
-// Fields (exact set required on create and update):
-//   - title: string (required, 1..120) — memo title
-//   - body: string (required, 1..10000) — memo / prompt text
-//   - kind: string (required, enum: ['prompt', 'idea', 'fix']) — memo type
-//   - project: string (required, enum: ['전체', 'MsRecord', 'Kitchen', 'To-Do', 'Running', 'Vocal', 'Local'])
-//   - done: bool (required) — completion flag
-//   - createdAt: timestamp (required, == request.time on create, immutable on update)
-//   - updatedAt: timestamp (required, == request.time on create and update)
-// Queries supported:
-//   - collection("devNotes").orderBy("updatedAt", "desc")
-//
-// Collection: msrecord_todo
-// Document ID: 'board' (singleton; writes to other IDs denied)
-// Access: Public get('board')/list/create/update; delete denied
-// Fields (exact set required on create and update):
-//   - notes: list (required, size <= 500) — todo items (clear via notes: [])
-//   - updatedAt: timestamp (required, == request.time on create and update)
-//
-// Collection: vocalmaster_catalog
-// Document ID: 'main' (singleton; writes to other IDs denied)
-// Access: Public get('main')/list/create/update; delete denied
-// Fields (exact set required on create and update):
-//   - songs: list (required, size <= 500)
-//   - courses: list (required, size <= 50)
-//   - refs: list (required, size <= 100)
-//   - tips: list (required, size <= 100)
-//   - cardCount: int (required, 0..500)
-//   - songCount: int (required, 0..1000)
-//   - source: string (required, 1..100)
-//   - updatedAt: timestamp (required, == request.time on create and update)
-//
-// Collection: vocalmaster_state
-// Document ID: 'default' (singleton; writes to other IDs denied)
-// Access: Public get('default')/list/create/update; delete denied
-// Fields (exact set required on create and update):
-//   - entries: map (required, size <= 1000)
-//   - viewMode: string (required, enum: ['card', 'list'])
-//   - theme: string (required, enum: ['paper', 'night'])
-//   - updatedAt: timestamp (required, == request.time on create and update)
-//
-// Collection: test
-// Document ID: any `docId`
-// Access: Public get only (startup connectivity check); list/write/delete denied
-//
-// All other collections and subcollections are denied by default.
+// Collections:
+//   devNotes/{noteId}            MsRecord developer memo (noteId 1..128)
+//   msrecord_todo/{docId}        MsRecord To-Do board, singleton docId 'board'
+//   vocalmaster_catalog/{docId}  VocalMaster catalog, singleton docId 'main'
+//   vocalmaster_state/{docId}    VocalMaster state, singleton docId 'default'
+//   test/{docId}                 startup connectivity check (get only)
 // ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ===============================================================
-    // Helper Functions
-    // ===============================================================
-
-    // --- Auth helper stubs (reserved for future Firebase Auth hardening) ---
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
-    }
-
-    function isDocOwner() {
-      return isAuthenticated() && request.auth.uid == resource.data.uid;
-    }
-
-    function uidUnchanged() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == request.auth.uid;
-    }
-
-    function uidNotModified() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == resource.data.uid;
-    }
-
-    // --- Generic schema & type helpers ---
-    function hasRequiredFields(data, fields) {
-      return data.keys().hasAll(fields);
-    }
-
-    function hasOnlyAllowedFields(data, fields) {
-      return data.keys().hasOnly(fields);
-    }
-
+    // --- generic helpers ---
+    function hasRequiredFields(data, fields) { return data.keys().hasAll(fields); }
+    function hasOnlyAllowedFields(data, fields) { return data.keys().hasOnly(fields); }
     function areImmutableFieldsUnchanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
-
     function isValidString(val, minLen, maxLen) {
-      return val is string &&
-        val.size() >= minLen &&
-        val.size() <= maxLen;
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
+    function isValidList(val, maxSize) { return val is list && val.size() <= maxSize; }
+    function isValidMapSize(val, maxSize) { return val is map && val.size() <= maxSize; }
+    function isServerTimestamp(val) { return val is timestamp && val == request.time; }
+    function isValidNoteId(noteId) { return isValidString(noteId, 1, 128); }
 
-    function isValidList(val, maxSize) {
-      return val is list &&
-        val.size() <= maxSize;
-    }
-
-    function isValidMapSize(val, maxSize) {
-      return val is map &&
-        val.size() <= maxSize;
-    }
-
-    function isServerTimestamp(val) {
-      return val is timestamp &&
-        val == request.time;
-    }
-
-    function isValidNoteId(noteId) {
-      return isValidString(noteId, 1, 128);
-    }
-
-    // ===============================================================
-    // Domain Validators (called in BOTH create and update)
-    // ===============================================================
-
+    // --- domain validators (used on BOTH create and update) ---
     function isValidNote(data) {
-      let allowedFields = [
-        'title',
-        'body',
-        'kind',
-        'project',
-        'done',
-        'createdAt',
-        'updatedAt'
-      ];
+      let allowedFields = ['title', 'body', 'kind', 'project', 'done', 'createdAt', 'updatedAt'];
       let validKinds = ['prompt', 'idea', 'fix'];
-      let validProjects = [
-        '전체',
-        'MsRecord',
-        'Kitchen',
-        'To-Do',
-        'Running',
-        'Vocal',
-        'Local'
-      ];
-
+      let validProjects = ['전체', 'MsRecord', 'Kitchen', 'To-Do', 'Running', 'Vocal', 'Local'];
       return hasOnlyAllowedFields(data, allowedFields) &&
         hasRequiredFields(data, allowedFields) &&
         isValidString(data.title, 1, 120) &&
@@ -190,7 +57,6 @@ service cloud.firestore {
 
     function isValidTodoBoard(data) {
       let allowedFields = ['notes', 'updatedAt'];
-
       return hasOnlyAllowedFields(data, allowedFields) &&
         hasRequiredFields(data, allowedFields) &&
         isValidList(data.notes, 500) &&
@@ -198,17 +64,7 @@ service cloud.firestore {
     }
 
     function isValidVocalCatalog(data) {
-      let allowedFields = [
-        'songs',
-        'courses',
-        'refs',
-        'tips',
-        'cardCount',
-        'songCount',
-        'source',
-        'updatedAt'
-      ];
-
+      let allowedFields = ['songs', 'courses', 'refs', 'tips', 'cardCount', 'songCount', 'source', 'updatedAt'];
       return hasOnlyAllowedFields(data, allowedFields) &&
         hasRequiredFields(data, allowedFields) &&
         isValidList(data.songs, 500) &&
@@ -223,7 +79,6 @@ service cloud.firestore {
 
     function isValidVocalState(data) {
       let allowedFields = ['entries', 'viewMode', 'theme', 'updatedAt'];
-
       return hasOnlyAllowedFields(data, allowedFields) &&
         hasRequiredFields(data, allowedFields) &&
         isValidMapSize(data.entries, 1000) &&
@@ -232,78 +87,49 @@ service cloud.firestore {
         isServerTimestamp(data.updatedAt);
     }
 
-    // ===============================================================
-    // Collection Rules
-    // ===============================================================
-
-    // 1. MsRecord — "개발자 메모" (developer memo & prompt scratchpad)
-    // WARNING: Unauthenticated access; enable Firebase Auth to lock down.
+    // 1. MsRecord — developer memo / prompt scratchpad
     match /devNotes/{noteId} {
       allow get, list: if true;
-
       allow create: if isValidNoteId(noteId) &&
         isValidNote(request.resource.data) &&
         isServerTimestamp(request.resource.data.createdAt);
-
       allow update: if isValidNoteId(noteId) &&
         isValidNote(request.resource.data) &&
         areImmutableFieldsUnchanged(['createdAt']) &&
         request.resource.data.createdAt == resource.data.createdAt;
-
       allow delete: if true;
     }
 
-    // 2. MsRecord — To-Do board singleton (`board`)
-    // WARNING: Unauthenticated access; delete disabled to prevent accidental wipe.
+    // 2. MsRecord — To-Do board singleton ('board'); delete disabled
     match /msrecord_todo/{docId} {
       allow get: if docId == 'board';
       allow list: if true;
-
-      allow create: if docId == 'board' &&
-        isValidTodoBoard(request.resource.data);
-
-      allow update: if docId == 'board' &&
-        isValidTodoBoard(request.resource.data);
-
+      allow create, update: if docId == 'board' && isValidTodoBoard(request.resource.data);
       allow delete: if false;
     }
 
-    // 3. VocalMaster — Catalog singleton (`main`)
-    // WARNING: Unauthenticated access; delete disabled to protect catalog data.
-    match /vocalmaster_catalog/{catalogId} {
-      allow get: if catalogId == 'main';
+    // 3. VocalMaster — catalog singleton ('main'); delete disabled
+    match /vocalmaster_catalog/{docId} {
+      allow get: if docId == 'main';
       allow list: if true;
-
-      allow create: if catalogId == 'main' &&
-        isValidVocalCatalog(request.resource.data);
-
-      allow update: if catalogId == 'main' &&
-        isValidVocalCatalog(request.resource.data);
-
+      allow create, update: if docId == 'main' && isValidVocalCatalog(request.resource.data);
       allow delete: if false;
     }
 
-    // 4. VocalMaster — User state singleton (`default`)
-    // WARNING: Unauthenticated access; delete disabled to protect saved state.
-    match /vocalmaster_state/{stateId} {
-      allow get: if stateId == 'default';
+    // 4. VocalMaster — personal state singleton ('default'); delete disabled
+    match /vocalmaster_state/{docId} {
+      allow get: if docId == 'default';
       allow list: if true;
-
-      allow create: if stateId == 'default' &&
-        isValidVocalState(request.resource.data);
-
-      allow update: if stateId == 'default' &&
-        isValidVocalState(request.resource.data);
-
+      allow create, update: if docId == 'default' && isValidVocalState(request.resource.data);
       allow delete: if false;
     }
 
-    // 5. Startup connectivity check (read-only single doc get)
+    // 5. Startup connectivity check (read-only)
     match /test/{docId} {
       allow get: if true;
     }
 
-    // Default deny all other collections and subcollections
+    // Default deny for every other collection / subcollection
     match /{document=**} {
       allow read, write: if false;
     }
