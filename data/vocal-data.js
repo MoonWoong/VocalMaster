@@ -173,7 +173,7 @@ window.VOCAL_DATA = {
       "point": "감성 몰입 · 후반으로 갈수록 고조",
       "tj": "71107",
       "ky": "52109",
-      "yt": "https://www.youtube.com/watch?v=FEhCQBn8BuI",
+      "yt": "https://www.youtube.com/watch?v=gzPQ5AvcHUU",
       "songCount": 1
     },
     {
@@ -193,7 +193,7 @@ window.VOCAL_DATA = {
       "tj": "71346",
       "ky": "",
       "kyNote": "미확인",
-      "yt": "https://www.youtube.com/watch?v=GSuRdqaA0q8",
+      "yt": "https://www.youtube.com/watch?v=Cj3QAPorkgI",
       "songCount": 1
     },
     {
@@ -431,7 +431,7 @@ window.VOCAL_DATA = {
       "point": "허스키한 호소력의 이별 발라드",
       "tj": "87999",
       "ky": "56379",
-      "yt": "https://www.youtube.com/watch?v=aYGHOsdsdkQ",
+      "yt": "https://www.youtube.com/watch?v=KArZX2lyV8w",
       "songCount": 1
     },
     {
