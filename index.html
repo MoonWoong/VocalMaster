@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>M's Record — 남자 보컬 추천곡</title>
   <meta name="description" content="TJ·금영 번호 복사, 초성 검색, 키 조절, 개인 메모, 랜덤 선곡을 지원하는 남자 보컬 추천곡 수첩." />
+  <meta name="theme-color" content="#f6efe4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#181411" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-title" content="VocalMaster" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -265,7 +272,34 @@
     .random-kicker { font-size: var(--fs-xs); font-weight: 700; color: var(--accent); margin-bottom: 2px; }
     .random-title { font-size: var(--fs-lg); font-weight: 700; }
     .random-meta { font-size: var(--fs-sm); color: var(--ink-muted); }
-    .random-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .random-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .trio-banner {
+        margin-bottom: 14px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .trio-banner[hidden] { display: none; }
+      .trio-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .trio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+      .trio-card {
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 10px 12px;
+        background: var(--surface-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .trio-step { font-size: 11px; font-weight: 700; color: var(--accent); }
+      .trio-title { font-size: 13.5px; font-weight: 700; }
+      .trio-meta { font-size: 12px; color: var(--ink-muted); }
+      .trio-btns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
 
     /* Sticky Tabs */
     .tabs-bar {
@@ -1021,6 +1055,7 @@
         })();
       </script>
       <div class="top-actions">
+        <button id="trioBtn" class="pill-btn" type="button" title="워밍업 · 메인 · 마무리 3곡 세트 추천">🎤 3곡 세트</button>
         <button id="randomBtn" class="pill-btn primary" type="button">🎲 오늘 뭐 부르지?</button>
         <button id="themeToggle" class="pill-btn" type="button" title="Paper / Night 전환">
           <span class="pill-dot" aria-hidden="true"></span>
@@ -1052,10 +1087,22 @@
       </div>
       <div class="random-actions">
         <button id="randomCopyTj" class="pill-btn" type="button"></button>
+        <button id="randomCopyKy" class="pill-btn" type="button" hidden></button>
         <button id="randomJump" class="pill-btn primary" type="button">곡으로 이동</button>
         <button id="randomAgain" class="pill-btn" type="button">다시 뽑기</button>
         <button id="randomClose" class="pill-btn" type="button" aria-label="추천 닫기">✕</button>
       </div>
+    </div>
+
+    <div id="trioBanner" class="trio-banner" hidden>
+      <div class="trio-head">
+        <div class="random-kicker" style="margin:0;">🎤 오늘의 3곡 세트 (워밍업 → 메인 → 마무리)</div>
+        <div style="display:flex;gap:6px;">
+          <button id="trioAgain" class="pill-btn" type="button">다시 뽑기</button>
+          <button id="trioClose" class="pill-btn" type="button" aria-label="3곡 세트 닫기">✕</button>
+        </div>
+      </div>
+      <div id="trioGrid" class="trio-grid"></div>
     </div>
 
     <div class="tabs-bar">
@@ -1765,7 +1812,78 @@
         const copyBtn = document.getElementById("randomCopyTj");
         copyBtn.textContent = pick.tj ? `TJ ${pick.tj} 복사` : "번호 없음";
         copyBtn.hidden = !pick.tj;
+        const copyKyBtn = document.getElementById("randomCopyKy");
+        if (copyKyBtn) {
+          copyKyBtn.textContent = pick.ky ? `KY ${pick.ky} 복사` : "";
+          copyKyBtn.hidden = !pick.ky;
+        }
         document.getElementById("randomBanner").hidden = false;
+      }
+
+      function pickOneFromPool(pool, excludeIds) {
+        const filtered = pool.filter((s) => s && !excludeIds.has(s.id));
+        const src = filtered.length ? filtered : pool.filter((s) => s);
+        if (!src.length) return null;
+        return src[Math.floor(Math.random() * src.length)];
+      }
+
+      function jumpToSongById(id) {
+        if (!id) return;
+        ui.tab = "all";
+        ui.diff = "all";
+        ui.unsungOnly = false;
+        ui.memoOnly = false;
+        ui.query = "";
+        const sInput = document.getElementById("searchInput");
+        if (sInput) sInput.value = "";
+        const sClear = document.getElementById("searchClear");
+        if (sClear) sClear.hidden = true;
+        document.querySelectorAll("[data-diff]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.diff === "all")));
+        document.getElementById("unsungOnlyBtn").setAttribute("aria-pressed", "false");
+        document.getElementById("memoOnlyBtn").setAttribute("aria-pressed", "false");
+        renderTabs();
+        render();
+        const el = document.getElementById("song-" + id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("is-flash");
+          setTimeout(() => el.classList.remove("is-flash"), 1800);
+        }
+      }
+
+      function pickTrioSet() {
+        if (!SONGS.length) return;
+        const used = new Set();
+        const easyPool = SONGS.filter((s) => s.diff === "easy" && !getEntry(s.id).sung);
+        const warmup = pickOneFromPool(easyPool.length ? easyPool : SONGS.filter((s) => s.diff === "easy").concat(SONGS), used);
+        if (warmup) used.add(warmup.id);
+        const mainPool = SONGS.filter((s) => (s.diff === "high" || s.diff === "mid") && !getEntry(s.id).sung);
+        const main = pickOneFromPool(mainPool.length ? mainPool : SONGS.filter((s) => s.diff === "high" || s.diff === "mid").concat(SONGS), used);
+        if (main) used.add(main.id);
+        const finishPool = SONGS.filter((s) => ["ballad", "indie", "classic"].includes(s.cat) && !getEntry(s.id).sung);
+        const finish = pickOneFromPool(finishPool.length ? finishPool : SONGS.filter((s) => ["ballad", "indie", "classic"].includes(s.cat)).concat(SONGS), used);
+        const set = [
+          { step: "① 워밍업", song: warmup },
+          { step: "② 메인 도전", song: main },
+          { step: "③ 마무리 감성", song: finish }
+        ].filter((x) => x.song);
+
+        document.getElementById("trioGrid").innerHTML = set.map(({ step, song }) => {
+          const st = getEntry(song.id);
+          return `
+            <div class="trio-card">
+              <div class="trio-step">${step}</div>
+              <div class="trio-title">${esc(song.title)} — ${esc(song.artist)}</div>
+              <div class="trio-meta">${esc(song.diffLabel)}${st.key ? " · " + keyLabel(st.key) : ""}${st.sung ? " · 불렀음" : ""}</div>
+              <div class="trio-btns">
+                ${song.tj ? `<button class="pill-btn" type="button" data-trio-copy="TJ" data-trio-num="${esc(song.tj)}">TJ ${esc(song.tj)}</button>` : ""}
+                ${song.ky ? `<button class="pill-btn" type="button" data-trio-copy="KY" data-trio-num="${esc(song.ky)}">KY ${esc(song.ky)}</button>` : ""}
+                <button class="pill-btn primary" type="button" data-trio-jump="${esc(song.id)}">이동</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        document.getElementById("trioBanner").hidden = false;
       }
 
       function applyTheme(theme) {
@@ -1919,6 +2037,23 @@
       });
       document.getElementById("randomCopyTj").addEventListener("click", () => {
         if (ui.randomSong && ui.randomSong.tj) copyNumber("TJ", ui.randomSong.tj);
+      });
+      document.getElementById("randomCopyKy").addEventListener("click", () => {
+        if (ui.randomSong && ui.randomSong.ky) copyNumber("KY", ui.randomSong.ky);
+      });
+      document.getElementById("trioBtn").addEventListener("click", pickTrioSet);
+      document.getElementById("trioAgain").addEventListener("click", pickTrioSet);
+      document.getElementById("trioClose").addEventListener("click", () => {
+        document.getElementById("trioBanner").hidden = true;
+      });
+      document.getElementById("trioGrid").addEventListener("click", (e) => {
+        const copyBtn = e.target.closest("[data-trio-copy]");
+        if (copyBtn) {
+          copyNumber(copyBtn.dataset.trioCopy, copyBtn.dataset.trioNum);
+          return;
+        }
+        const jumpBtn = e.target.closest("[data-trio-jump]");
+        if (jumpBtn) jumpToSongById(jumpBtn.dataset.trioJump);
       });
       document.getElementById("randomJump").addEventListener("click", () => {
         if (!ui.randomSong) return;
