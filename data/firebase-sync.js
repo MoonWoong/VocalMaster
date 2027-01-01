@@ -13,6 +13,7 @@ import {
   getDoc,
   getDocFromServer,
   setDoc,
+  runTransaction,
   onSnapshot,
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
@@ -216,6 +217,7 @@ async function init() {
   let ready = false;
   let migrationChecked = false;
   let lastSyncedSignature = '';
+  let lastCatalogSignature = '';
   let debounceTimer = null;
   let saveQueue = Promise.resolve();
 
@@ -289,6 +291,70 @@ async function init() {
     return catalogSaveQueue;
   }
 
+  function catalogSignature(catalog) {
+    const songs = Array.isArray(catalog && catalog.songs) ? catalog.songs : [];
+    return songs.map((s) => `${s.id}:${s.title || ''}:${s.tj || ''}:${s.ky || ''}`).join('|');
+  }
+
+  function enqueueCatalogDelete(songId, reason = 'song-delete') {
+    catalogSaveQueue = catalogSaveQueue.then(async () => {
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(catalogRef);
+          if (!snap.exists()) return;
+          const remote = snap.data() || {};
+          const remoteSongs = Array.isArray(remote.songs) ? remote.songs : [];
+          const nextSongs = remoteSongs.filter((s) => s && s.id !== songId);
+          if (nextSongs.length === remoteSongs.length) return;
+          tx.set(catalogRef, {
+            ...remote,
+            songs: nextSongs,
+            cardCount: nextSongs.length,
+            songCount: calcSongCount(nextSongs),
+            updatedAt: serverTimestamp()
+          });
+        });
+        if (typeof appHooks.updateCatalogDate === 'function') {
+          appHooks.updateCatalogDate(new Date().toISOString());
+        }
+        console.info(`[VocalMaster] Song deleted via transaction (${reason}): id=${songId}`);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, CATALOG_PATH, false);
+      }
+    });
+    return catalogSaveQueue;
+  }
+
+  function enqueueCatalogRestore(songObj, index, reason = 'song-restore') {
+    catalogSaveQueue = catalogSaveQueue.then(async () => {
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(catalogRef);
+          if (!snap.exists()) return;
+          const remote = snap.data() || {};
+          const remoteSongs = Array.isArray(remote.songs) ? remote.songs : [];
+          if (remoteSongs.some((s) => s && s.id === songObj.id)) return;
+          const insertAt = Math.max(0, Math.min(Number(index) || 0, remoteSongs.length));
+          const nextSongs = [...remoteSongs.slice(0, insertAt), songObj, ...remoteSongs.slice(insertAt)];
+          tx.set(catalogRef, {
+            ...remote,
+            songs: nextSongs,
+            cardCount: nextSongs.length,
+            songCount: calcSongCount(nextSongs),
+            updatedAt: serverTimestamp()
+          });
+        });
+        if (typeof appHooks.updateCatalogDate === 'function') {
+          appHooks.updateCatalogDate(new Date().toISOString());
+        }
+        console.info(`[VocalMaster] Song restored via transaction (${reason}): id=${songObj.id}`);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, CATALOG_PATH, false);
+      }
+    });
+    return catalogSaveQueue;
+  }
+
   // Expose sync API for index.html interactions
   window.VOCAL_SYNC = {
     isReady: () => ready,
@@ -299,6 +365,8 @@ async function init() {
       statePath: STATE_PATH
     }),
     saveCatalog: (nextCatalog, reason = 'catalog-update') => enqueueCatalogWrite(nextCatalog, reason),
+    deleteSong: (songId, reason = 'song-delete') => enqueueCatalogDelete(songId, reason),
+    restoreSong: (songObj, index, reason = 'song-restore') => enqueueCatalogRestore(songObj, index, reason),
     saveState: (nextState, reason = 'update') => {
       clearTimeout(debounceTimer);
       debounceTimer = null;
@@ -377,8 +445,11 @@ async function init() {
   const unsubscribeState = onSnapshot(
     stateRef,
     (snap) => {
-      // Skip local echoed writes to avoid clobbering rapid UI interactions
+      // Skip local echoed writes or while a debounced local edit is pending
       if (snap.metadata && snap.metadata.hasPendingWrites) {
+        return;
+      }
+      if (debounceTimer !== null) {
         return;
       }
 
@@ -428,9 +499,39 @@ async function init() {
     }
   );
 
+  // 3. Real-time catalog sync so additions/deletions on another tab/device never cause lost updates
+  const unsubscribeCatalog = onSnapshot(
+    catalogRef,
+    (snap) => {
+      if (snap.metadata && snap.metadata.hasPendingWrites) return;
+      if (!snap.exists()) return;
+      const remote = snap.data();
+      const remoteSongs = Array.isArray(remote && remote.songs) ? remote.songs : [];
+      if (remoteSongs.length === 0) return;
+      const fallback = appHooks.getFallbackCatalog();
+      const catalog = normalizeCatalog({
+        songs: remoteSongs,
+        courses: Array.isArray(remote.courses) ? remote.courses : (fallback.courses || []),
+        refs: Array.isArray(remote.refs) ? remote.refs : (fallback.refs || []),
+        tips: Array.isArray(remote.tips) ? remote.tips : (fallback.tips || [])
+      });
+      const sig = catalogSignature(catalog);
+      if (sig === lastCatalogSignature) return;
+      lastCatalogSignature = sig;
+      const updatedAtIso = remote && remote.updatedAt && typeof remote.updatedAt.toDate === 'function'
+        ? remote.updatedAt.toDate().toISOString()
+        : null;
+      appHooks.applyCatalog(catalog, 'firestore', { updatedAt: updatedAtIso });
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, CATALOG_PATH, false);
+    }
+  );
+
   // Clean up listener on page unload
   window.addEventListener('beforeunload', () => {
     unsubscribeState();
+    unsubscribeCatalog();
   });
 
   await loadOrSeedCatalog();

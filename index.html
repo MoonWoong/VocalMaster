@@ -1413,7 +1413,8 @@
       const TRASH_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
 
       let pendingDeleteId = null;
-      let lastDeleted = null;
+      let deletedStack = [];
+      const MAX_UNDO_STACK = 5;
 
       function showToast(msg, options) {
         const t = document.getElementById("toast");
@@ -1474,7 +1475,8 @@
         const hadEntry = Object.prototype.hasOwnProperty.call(personal, id);
         const removedEntry = hadEntry ? { ...personal[id] } : null;
 
-        lastDeleted = { song: removedSong, index, entry: removedEntry };
+        deletedStack.push({ song: removedSong, index, entry: removedEntry });
+        if (deletedStack.length > MAX_UNDO_STACK) deletedStack.shift();
 
         SONGS = [...SONGS.slice(0, index), ...SONGS.slice(index + 1)];
         DATA = { ...DATA, songs: SONGS };
@@ -1490,22 +1492,26 @@
           document.getElementById("randomBanner").hidden = true;
         }
 
-        syncCatalogToCloud("song-delete");
+        if (window.VOCAL_SYNC && typeof window.VOCAL_SYNC.deleteSong === "function") {
+          window.VOCAL_SYNC.deleteSong(id, "song-delete");
+        } else {
+          syncCatalogToCloud("song-delete");
+        }
         updateStats();
         render();
 
         const titleText = decodeHtmlEntities(removedSong.title);
+        const undoLabel = deletedStack.length > 1 ? `실행취소 (${deletedStack.length})` : "실행취소";
         showToast(`${titleText} 삭제됨`, {
-          undoLabel: "실행취소",
+          undoLabel,
           duration: 6000,
           onUndo: () => restoreLastDeleted()
         });
       }
 
       function restoreLastDeleted() {
-        if (!lastDeleted) return;
-        const { song, index, entry } = lastDeleted;
-        lastDeleted = null;
+        if (!deletedStack.length) return;
+        const { song, index, entry } = deletedStack.pop();
 
         if (!SONGS.some((s) => s.id === song.id)) {
           const insertAt = Math.max(0, Math.min(index, SONGS.length));
@@ -1518,10 +1524,18 @@
           savePersonal("song-restore", false);
         }
 
-        syncCatalogToCloud("song-restore");
+        if (window.VOCAL_SYNC && typeof window.VOCAL_SYNC.restoreSong === "function") {
+          window.VOCAL_SYNC.restoreSong(song, index, "song-restore");
+        } else {
+          syncCatalogToCloud("song-restore");
+        }
         updateStats();
         render();
-        showToast(`${decodeHtmlEntities(song.title)} 복원했어요`);
+        showToast(`${decodeHtmlEntities(song.title)} 복원했어요`, deletedStack.length > 0 ? {
+          undoLabel: `이전 삭제 복원 (${deletedStack.length})`,
+          duration: 5000,
+          onUndo: () => restoreLastDeleted()
+        } : undefined);
       }
 
       async function copyNumber(label, num) {
@@ -1746,7 +1760,8 @@
         ui.randomSong = pick;
         const st = getEntry(pick.id);
         document.getElementById("randomTitle").textContent = `${pick.title} — ${pick.artist}`;
-        document.getElementById("randomMeta").textContent = `${pick.catLabel} · ${pick.diffLabel}${st.key ? " · " + keyLabel(st.key) : ""}${st.sung ? " · 불렀음" : " · 안 부른 곡"}`;
+        const memoPreview = st.memo ? ` · 📝 ${String(st.memo).split("\n")[0].slice(0, 28)}` : "";
+        document.getElementById("randomMeta").textContent = `${pick.catLabel} · ${pick.diffLabel}${st.key ? " · " + keyLabel(st.key) : ""}${st.sung ? " · 불렀음" : " · 안 부른 곡"}${memoPreview}`;
         const copyBtn = document.getElementById("randomCopyTj");
         copyBtn.textContent = pick.tj ? `TJ ${pick.tj} 복사` : "번호 없음";
         copyBtn.hidden = !pick.tj;
@@ -1831,7 +1846,8 @@
         const memoSave = e.target.closest("[data-memo-save]");
         if (memoSave) {
           const id = memoSave.dataset.memoSave;
-          const inp = document.querySelector(`[data-memo-input="${id}"]`);
+          const safeId = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(id) : id.replace(/["\\]/g, "\\$&");
+          const inp = document.querySelector(`[data-memo-input="${safeId}"]`);
           patchEntry(id, { memo: inp ? inp.value.trim() : "" }, "memo-save", false);
           ui.openMemoId = null;
           render();
@@ -1906,7 +1922,18 @@
       });
       document.getElementById("randomJump").addEventListener("click", () => {
         if (!ui.randomSong) return;
-        if (ui.tab === "course") ui.tab = "all";
+        if (ui.tab !== "all") ui.tab = "all";
+        ui.diff = "all";
+        ui.unsungOnly = false;
+        ui.memoOnly = false;
+        ui.query = "";
+        const sInput = document.getElementById("searchInput");
+        if (sInput) sInput.value = "";
+        const sClear = document.getElementById("searchClear");
+        if (sClear) sClear.hidden = true;
+        document.querySelectorAll("[data-diff]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.diff === "all")));
+        document.getElementById("unsungOnlyBtn").setAttribute("aria-pressed", "false");
+        document.getElementById("memoOnlyBtn").setAttribute("aria-pressed", "false");
         renderTabs();
         render();
         const el = document.getElementById("song-" + ui.randomSong.id);
@@ -1917,14 +1944,33 @@
         }
       });
 
+      function sanitizeImportedPersonal(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+        const clean = {};
+        for (const [id, item] of Object.entries(raw)) {
+          if (!id || typeof id !== "string" || id.length > 128) continue;
+          if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+          const fav = Boolean(item.fav);
+          const sung = Boolean(item.sung);
+          const keyNum = Number(item.key);
+          const key = Number.isFinite(keyNum) ? Math.max(-6, Math.min(6, Math.round(keyNum))) : 0;
+          const memo = typeof item.memo === "string" ? item.memo.trim().slice(0, 2000) : "";
+          if (fav || sung || key !== 0 || memo.length > 0) {
+            clean[id] = { fav, sung, key, memo };
+          }
+        }
+        return clean;
+      }
+
       // Backup Export / Import
       document.getElementById("exportJsonBtn").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state: personal }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
+        a.href = url;
         a.download = "msrecord-vocal-backup.json";
         a.click();
-        URL.revokeObjectURL(a.href);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast("백업 파일을 저장했어요");
       });
       document.getElementById("importJsonBtn").addEventListener("click", () => {
@@ -1933,22 +1979,33 @@
       document.getElementById("importFileInput").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        const inputEl = e.target;
         const reader = new FileReader();
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            const next = parsed.state || parsed;
-            if (next && typeof next === "object") {
-              personal = next;
-              savePersonal("json-import", false);
-              updateStats();
-              render();
-              showToast("백업을 불러왔어요!");
+            const rawNext = (parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.state)
+              ? parsed.state
+              : parsed;
+            const clean = sanitizeImportedPersonal(rawNext);
+            if (!clean) {
+              showToast("올바른 JSON 백업 파일이 아니에요");
+              return;
             }
+            personal = clean;
+            savePersonal("json-import", false);
+            updateStats();
+            render();
+            showToast(`백업 ${Object.keys(clean).length}건을 불러왔어요!`);
           } catch {
             showToast("올바른 JSON 백업 파일이 아니에요");
           }
-          e.target.value = "";
+        };
+        reader.onerror = () => {
+          showToast("파일을 읽지 못했어요");
+        };
+        reader.onloadend = () => {
+          inputEl.value = "";
         };
         reader.readAsText(file);
       });
@@ -2016,8 +2073,11 @@
         getSnapshotState,
         applyRemoteState: (remoteState) => {
           if (!remoteState || typeof remoteState !== "object") return;
+          const safeMemoId = ui.openMemoId && typeof CSS !== "undefined" && CSS.escape
+            ? CSS.escape(ui.openMemoId)
+            : String(ui.openMemoId || "").replace(/["\\]/g, "\\$&");
           const activeMemoEl = ui.openMemoId
-            ? document.querySelector(`[data-memo-input="${ui.openMemoId}"]`)
+            ? document.querySelector(`[data-memo-input="${safeMemoId}"]`)
             : null;
           const draftMemo = activeMemoEl ? activeMemoEl.value : null;
 
@@ -2035,7 +2095,7 @@
           render();
 
           if (draftMemo !== null && ui.openMemoId) {
-            const restoredEl = document.querySelector(`[data-memo-input="${ui.openMemoId}"]`);
+            const restoredEl = document.querySelector(`[data-memo-input="${safeMemoId}"]`);
             if (restoredEl) restoredEl.value = draftMemo;
           }
         }

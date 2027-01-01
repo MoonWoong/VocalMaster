@@ -21,7 +21,7 @@ app.get('/firebase-applet-config.json', (_req, res) => {
 
 // Return 404 for missing static assets instead of falling back to index.html (matches CourseMaster)
 app.use((req, res, next) => {
-  if (req.path.startsWith('/assets/') || req.path.startsWith('/data/')) {
+  if (req.path.startsWith('/assets/') || req.path.startsWith('/data/') || /\.[^/]+$/.test(req.path)) {
     return res.status(404).end();
   }
   if (req.method === 'GET' || req.method === 'HEAD') {
