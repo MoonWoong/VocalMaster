@@ -286,7 +286,31 @@
       }
       .trio-banner[hidden] { display: none; }
       .trio-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-      .trio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+      .trio-head-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .trio-seg {
+        display: inline-flex;
+        padding: 2px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--surface-soft);
+      }
+      .trio-seg button {
+        border: none;
+        background: transparent;
+        color: var(--ink-muted);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .trio-seg button[aria-pressed="true"] {
+        background: var(--accent);
+        color: #fff;
+      }
+      .trio-copy-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .trio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-items: stretch; }
       .trio-card {
         border: 1px solid var(--line);
         border-radius: 13px;
@@ -294,12 +318,16 @@
         background: var(--surface-soft);
         display: flex;
         flex-direction: column;
+        height: 100%;
         gap: 5px;
       }
       .trio-step { font-size: 11px; font-weight: 700; color: var(--accent); }
       .trio-title { font-size: 13.5px; font-weight: 700; }
       .trio-meta { font-size: 12px; color: var(--ink-muted); }
-      .trio-btns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+      .trio-btns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+      @media (max-width: 620px) {
+        .trio-grid { grid-template-columns: 1fr; }
+      }
 
     /* Sticky Tabs */
     .tabs-bar {
@@ -1055,7 +1083,7 @@
         })();
       </script>
       <div class="top-actions">
-        <button id="trioBtn" class="pill-btn" type="button" title="워밍업 · 메인 · 마무리 3곡 세트 추천">🎤 3곡 세트</button>
+        <button id="trioBtn" class="pill-btn" type="button" title="노래방 2곡 · 4곡 세트 추천">🎤 2곡 세트</button>
         <button id="randomBtn" class="pill-btn primary" type="button">🎲 오늘 뭐 부르지?</button>
         <button id="themeToggle" class="pill-btn" type="button" title="Paper / Night 전환">
           <span class="pill-dot" aria-hidden="true"></span>
@@ -1096,13 +1124,21 @@
 
     <div id="trioBanner" class="trio-banner" hidden>
       <div class="trio-head">
-        <div class="random-kicker" style="margin:0;">🎤 오늘의 3곡 세트 (워밍업 → 메인 → 마무리)</div>
-        <div style="display:flex;gap:6px;">
+        <div id="trioKicker" class="random-kicker" style="margin:0;">🎤 오늘의 2곡 세트 (워밍업 → 메인)</div>
+        <div class="trio-head-actions">
+          <div class="trio-seg" role="group" aria-label="세트 곡 수 선택">
+            <button type="button" data-set-count="2" aria-pressed="true">2곡</button>
+            <button type="button" data-set-count="4" aria-pressed="false">4곡</button>
+          </div>
           <button id="trioAgain" class="pill-btn" type="button">다시 뽑기</button>
-          <button id="trioClose" class="pill-btn" type="button" aria-label="3곡 세트 닫기">✕</button>
+          <button id="trioClose" class="pill-btn" type="button" aria-label="추천 세트 닫기">✕</button>
         </div>
       </div>
       <div id="trioGrid" class="trio-grid"></div>
+      <div class="trio-copy-row">
+        <button id="trioCopyTjAll" class="pill-btn" type="button" hidden>TJ 번호 일괄 복사</button>
+        <button id="trioCopyKyAll" class="pill-btn" type="button" hidden>KY 번호 일괄 복사</button>
+      </div>
     </div>
 
     <div class="tabs-bar">
@@ -1278,6 +1314,7 @@
       const THEME_KEY = "msrecord:theme";
       const STATE_KEY = "kp:state:v2";
       const VIEW_KEY = "kp:view-mode";
+      const SET_COUNT_KEY = "kp:set-count";
 
       const CHOSUNG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
       function toChosung(str) {
@@ -1395,7 +1432,9 @@
         sort: "default",
         view: localStorage.getItem(VIEW_KEY) === "list" ? "list" : "card",
         openMemoId: null,
-        randomSong: null
+        randomSong: null,
+        setCount: (() => { try { return localStorage.getItem(SET_COUNT_KEY) === "4" ? 4 : 2; } catch { return 2; } })(),
+        trioSet: []
       };
 
       const TABS = [
@@ -1585,18 +1624,18 @@
         } : undefined);
       }
 
-      async function copyNumber(label, num) {
+      async function copyTextWithFallback(text, okMsg, failMsg) {
         let ok = false;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           try {
-            await navigator.clipboard.writeText(num);
+            await navigator.clipboard.writeText(text);
             ok = true;
           } catch {}
         }
         if (!ok) {
           try {
             const ta = document.createElement("textarea");
-            ta.value = num;
+            ta.value = text;
             ta.setAttribute("readonly", "");
             ta.style.position = "fixed";
             ta.style.left = "-9999px";
@@ -1606,7 +1645,15 @@
             ta.remove();
           } catch {}
         }
-        showToast(ok ? `${label} ${num} 복사했어요` : `${label} ${num} — 직접 길게 눌러 복사해 주세요`);
+        showToast(ok ? okMsg : failMsg);
+      }
+
+      async function copyNumber(label, num) {
+        return copyTextWithFallback(
+          num,
+          `${label} ${num} 복사했어요`,
+          `${label} ${num} — 직접 길게 눌러 복사해 주세요`
+        );
       }
 
       function updateStats() {
@@ -1851,24 +1898,55 @@
         }
       }
 
+      function syncSetCountUi() {
+        const count = ui.setCount === 4 ? 4 : 2;
+        const btn = document.getElementById("trioBtn");
+        if (btn) btn.textContent = `🎤 ${count}곡 세트`;
+        const kicker = document.getElementById("trioKicker");
+        if (kicker) {
+          kicker.textContent = count === 4
+            ? "🎤 오늘의 4곡 세트 (워밍업 → 메인 → 분위기 → 마무리)"
+            : "🎤 오늘의 2곡 세트 (워밍업 → 메인)";
+        }
+        document.querySelectorAll("[data-set-count]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(Number(b.dataset.setCount) === count));
+        });
+      }
+
       function pickTrioSet() {
         if (!SONGS.length) return;
+        const count = ui.setCount === 4 ? 4 : 2;
+        syncSetCountUi();
         const used = new Set();
-        const easyPool = SONGS.filter((s) => s.diff === "easy" && !getEntry(s.id).sung);
-        const warmup = pickOneFromPool(easyPool.length ? easyPool : SONGS.filter((s) => s.diff === "easy").concat(SONGS), used);
-        if (warmup) used.add(warmup.id);
-        const mainPool = SONGS.filter((s) => (s.diff === "high" || s.diff === "mid") && !getEntry(s.id).sung);
-        const main = pickOneFromPool(mainPool.length ? mainPool : SONGS.filter((s) => s.diff === "high" || s.diff === "mid").concat(SONGS), used);
-        if (main) used.add(main.id);
-        const finishPool = SONGS.filter((s) => ["ballad", "indie", "classic"].includes(s.cat) && !getEntry(s.id).sung);
-        const finish = pickOneFromPool(finishPool.length ? finishPool : SONGS.filter((s) => ["ballad", "indie", "classic"].includes(s.cat)).concat(SONGS), used);
+        const pickStep = (preferred, fallback) => {
+          const pool = preferred.length ? preferred : (fallback.length ? fallback : SONGS);
+          const s = pickOneFromPool(pool, used) || pickOneFromPool(SONGS, used);
+          if (s) used.add(s.id);
+          return s;
+        };
+
+        const easyAll = SONGS.filter((s) => s.diff === "easy");
+        const warmup = pickStep(easyAll.filter((s) => !getEntry(s.id).sung), easyAll);
+        const mainAll = SONGS.filter((s) => s.diff === "high" || s.diff === "mid");
+        const main = pickStep(mainAll.filter((s) => !getEntry(s.id).sung), mainAll);
+
         const set = [
           { step: "① 워밍업", song: warmup },
-          { step: "② 메인 도전", song: main },
-          { step: "③ 마무리 감성", song: finish }
-        ].filter((x) => x.song);
+          { step: "② 메인 도전", song: main }
+        ];
 
-        document.getElementById("trioGrid").innerHTML = set.map(({ step, song }) => {
+        if (count === 4) {
+          const moodAll = SONGS.filter((s) => ["band", "rnb"].includes(s.cat));
+          const mood = pickStep(moodAll.filter((s) => !getEntry(s.id).sung), moodAll);
+          const finishAll = SONGS.filter((s) => ["ballad", "rnb", "throwback"].includes(s.cat));
+          const finish = pickStep(finishAll.filter((s) => !getEntry(s.id).sung), finishAll);
+          set.push({ step: "③ 분위기 전환", song: mood });
+          set.push({ step: "④ 마무리 감성", song: finish });
+        }
+
+        ui.trioSet = set.filter((x) => x.song);
+
+        document.getElementById("trioGrid").innerHTML = ui.trioSet.map(({ step, song }) => {
           const st = getEntry(song.id);
           return `
             <div class="trio-card">
@@ -1883,7 +1961,33 @@
             </div>
           `;
         }).join("");
+
+        const tjCount = ui.trioSet.filter((x) => x.song.tj).length;
+        const kyCount = ui.trioSet.filter((x) => x.song.ky).length;
+        const tjAllBtn = document.getElementById("trioCopyTjAll");
+        const kyAllBtn = document.getElementById("trioCopyKyAll");
+        if (tjAllBtn) {
+          tjAllBtn.hidden = tjCount === 0;
+          tjAllBtn.textContent = `TJ ${tjCount}곡 일괄 복사`;
+        }
+        if (kyAllBtn) {
+          kyAllBtn.hidden = kyCount === 0;
+          kyAllBtn.textContent = `KY ${kyCount}곡 일괄 복사`;
+        }
         document.getElementById("trioBanner").hidden = false;
+      }
+
+      function copyTrioBatch(brand) {
+        const key = brand === "KY" ? "ky" : "tj";
+        const rows = (ui.trioSet || []).filter((x) => x.song && x.song[key]);
+        if (!rows.length) return;
+        const lines = rows.map((x, idx) => `${idx + 1}. ${x.song.title} - ${x.song.artist} (${brand} ${x.song[key]})`);
+        const text = `[오늘의 ${ui.trioSet.length}곡 세트 · ${brand}]\n` + lines.join("\n");
+        copyTextWithFallback(
+          text,
+          `${brand} ${rows.length}곡 번호 일괄 복사했어요`,
+          `${brand} 번호를 복사하지 못했어요 — 개별 버튼을 눌러 주세요`
+        );
       }
 
       function applyTheme(theme) {
@@ -2041,8 +2145,20 @@
       document.getElementById("randomCopyKy").addEventListener("click", () => {
         if (ui.randomSong && ui.randomSong.ky) copyNumber("KY", ui.randomSong.ky);
       });
+      syncSetCountUi();
       document.getElementById("trioBtn").addEventListener("click", pickTrioSet);
       document.getElementById("trioAgain").addEventListener("click", pickTrioSet);
+      document.getElementById("trioCopyTjAll").addEventListener("click", () => copyTrioBatch("TJ"));
+      document.getElementById("trioCopyKyAll").addEventListener("click", () => copyTrioBatch("KY"));
+      document.querySelectorAll("[data-set-count]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = Number(btn.dataset.setCount) === 4 ? 4 : 2;
+          if (ui.setCount === next && !document.getElementById("trioBanner").hidden) return;
+          ui.setCount = next;
+          try { localStorage.setItem(SET_COUNT_KEY, String(next)); } catch {}
+          pickTrioSet();
+        });
+      });
       document.getElementById("trioClose").addEventListener("click", () => {
         document.getElementById("trioBanner").hidden = true;
       });
