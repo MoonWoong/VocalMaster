@@ -3,7 +3,7 @@ rules_version = '2';
 // ===============================================================
 // elated-pattern-rmn89 / ai-studio-77005e2c-8f9d-407a-868e-4f72a987475c
 // UNIFIED rules for the shared database of
-//   - MsRecord   (devNotes, msrecord_todo, msrecord_dday, msrecord_kids_first, msrecord_kids_second, msrecord_garage)
+//   - MsRecord   (devNotes, msrecord_todo, msrecord_dday, msrecord_kids_first, msrecord_kids_second, msrecord_garage, msrecord_subs)
 //   - VocalMaster (vocalmaster_catalog, vocalmaster_state)
 // Keep this identical file in BOTH repos (MoonWoong/MsRecord firestore.rules
 // and MoonWoong/VocalMaster firestore.rules) and publish it from the
@@ -21,6 +21,7 @@ rules_version = '2';
 //   msrecord_kids_first/{docId}  MsRecord Kids Room (1st) board, singleton docId 'board'
 //   msrecord_kids_second/{docId} MsRecord Kids Room (2nd) board, singleton docId 'board'
 //   msrecord_garage/{docId}      MsRecord Garage car record, singleton docId 'car'
+//   msrecord_subs/{docId}        MsRecord subscriptions/fixed costs board, singleton docId 'board'
 //   vocalmaster_catalog/{docId}  VocalMaster catalog, singleton docId 'main'
 //   vocalmaster_state/{docId}    VocalMaster state, singleton docId 'default'
 //   test/{docId}                 startup connectivity check (get only)
@@ -104,6 +105,14 @@ service cloud.firestore {
         isServerTimestamp(data.updatedAt);
     }
 
+    function isValidSubsBoard(data) {
+      let allowedFields = ['items', 'updatedAt'];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+        hasRequiredFields(data, allowedFields) &&
+        isValidList(data.items, 200) &&
+        isServerTimestamp(data.updatedAt);
+    }
+
     function isValidVocalCatalog(data) {
       let allowedFields = ['songs', 'courses', 'refs', 'tips', 'cardCount', 'songCount', 'source', 'updatedAt'];
       return hasOnlyAllowedFields(data, allowedFields) &&
@@ -181,7 +190,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 7. VocalMaster — catalog singleton ('main'); delete disabled
+    // 7. MsRecord — Subscriptions & Fixed Costs board singleton ('board'); delete disabled
+    match /msrecord_subs/{docId} {
+      allow get: if docId == 'board';
+      allow list: if true;
+      allow create, update: if docId == 'board' && isValidSubsBoard(request.resource.data);
+      allow delete: if false;
+    }
+
+    // 8. VocalMaster — catalog singleton ('main'); delete disabled
     match /vocalmaster_catalog/{docId} {
       allow get: if docId == 'main';
       allow list: if true;
@@ -189,7 +206,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 8. VocalMaster — personal state singleton ('default'); delete disabled
+    // 9. VocalMaster — personal state singleton ('default'); delete disabled
     match /vocalmaster_state/{docId} {
       allow get: if docId == 'default';
       allow list: if true;
@@ -197,7 +214,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 9. Startup connectivity check (read-only)
+    // 10. Startup connectivity check (read-only)
     match /test/{docId} {
       allow get: if true;
     }
