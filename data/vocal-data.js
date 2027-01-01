@@ -1548,7 +1548,7 @@ window.VOCAL_DATA = {
       "point": "담담한 멜로망스 보컬 · 감정 절제",
       "tj": "98486",
       "ky": "93836",
-      "yt": "https://www.youtube.com/results?search_query=%EB%A9%9C%EB%A1%9C%EB%A7%9D%EC%8A%A4+%EC%A1%B0%EC%8B%AC%EC%8A%A4%EB%9F%AC%EC%9A%B4+%EC%9D%B4%EC%9C%A0+%EA%B0%80%EC%82%AC+lyrics",
+      "yt": "https://www.youtube.com/watch?v=gzj1jeffxro",
       "songCount": 1
     },
     {
