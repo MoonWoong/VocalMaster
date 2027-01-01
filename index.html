@@ -1071,14 +1071,14 @@
   <div class="desk-bg" aria-hidden="true"></div>
   <div class="wrap">
     <nav class="top-bar" aria-label="상단 메뉴">
-      <a class="back-link" href="https://msrecord.netlify.app/">← M’s Room으로</a>
+      <a class="back-link" href="https://msrecord.vercel.app/">← M’s Room으로</a>
       <script>
-        /* M's Room 복귀 링크: 이 앱이 Vercel(*.vercel.app)에서 열렸으면 MsRecord의 Vercel 주소로 연결 */
+        /* M's Room 복귀 링크: 기본 Vercel, Netlify(*.netlify.app)에서 열렸을 때만 Netlify 주소로 전환 */
         (function () {
           var host = (location.hostname || "").toLowerCase();
-          if (host === "vercel.app" || host.slice(-11) === ".vercel.app") {
+          if (host === "netlify.app" || host.slice(-12) === ".netlify.app") {
             var link = document.querySelector(".back-link");
-            if (link) link.href = "https://msrecord.vercel.app/";
+            if (link) link.href = "https://msrecord.netlify.app/";
           }
         })();
       </script>
